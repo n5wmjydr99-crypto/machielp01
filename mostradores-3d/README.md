@@ -124,7 +124,7 @@ G-code → Filament Change* en la capa 10.
 3. **Soportes**: cada soporte tiene una lengüeta abajo, que va a la ranura de la base, y otra
    atrás, que pasa por la ranura del panel. Van uno a cada lado, con la curva hacia adelante.
 4. **Logo**: tiene 2 agujeritos debajo que calzan en los pernos del panel, así queda
-   derecho solo. Pegalos con unas gotas de cianoacrilato o con cinta doble faz fina. En el logo
+   derecho solo. Pegalo con unas gotas de cianoacrilato o con cinta doble faz fina. En el logo
    calado, poné el pegamento en la parte naranja (no en las letras) para que no se vea por los
    agujeros; el panel blanco de abajo es el que forma las letras.
 5. **Fichas**: la ficha QR va en el alojamiento grande y la NFC en el chico. Si quedan flojas,
