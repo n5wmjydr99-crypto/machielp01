@@ -8,7 +8,9 @@ del bloc de notas:
 * **Soportes laterales curvos**, como en la vista de costado del boceto
 
 Cada pieza se imprime en su color y después se encastra. Todo sale en **archivos 3MF**:
-cada 3MF es **una impresión**, con las piezas ya acomodadas en una cama de 220 × 220 mm.
+**cada 3MF es una cama (una impresión)**, con la pieza centrada en una cama de 220 × 220 mm.
+Las piezas que llevan cambio de color van **cada una sola en su cama**, para ponerle la pausa a
+mano en Creality Print (el nombre del archivo ya dice en qué capa va la pausa y a qué color cambiar).
 
 | Diseño | Carpeta | Estado |
 |---|---|---|
@@ -23,17 +25,20 @@ cada 3MF es **una impresión**, con las piezas ya acomodadas en una cama de 220 
 
 ## 1. Piezas del diseño 1 (≈106 g de PLA en total)
 
-| Impresión | Piezas | Color de la pieza | Cambio de filamento |
+| Cama | Pieza | Empezar con | Pausa |
 |---|---|---|---|
 | 1 | Base | blanco | — |
 | 2 | 2 soportes laterales | negro | — |
-| 3 | Panel + ficha QR + ficha NFC | blanco | a **negro** en **2,0 mm** |
-| 4 | Logo del banco | naranja | a **blanco** en **2,0 mm** |
-| 5 | Marco de la tarjeta de datos | gris claro (o blanco) | a **negro** en **2,0 mm** |
+| 3 | Panel | blanco | capa 10 (2,0 mm) → **negro** |
+| 4 | Logo del banco | naranja | capa 10 (2,0 mm) → **blanco** |
+| 5 | Marco de la tarjeta de datos | gris claro (o blanco) | capa 10 (2,0 mm) → **negro** |
+| 6 | Ficha QR | blanco | capa 10 (2,0 mm) → **negro** |
+| 7 | Ficha NFC | blanco | capa 10 (2,0 mm) → **negro** |
 
-**Tiempo total del diseño** (las 5 impresiones, calculado con un slicer real):
-**≈ 3 h 20 min** en Bambu Lab A1/P1S, Creality K1 o Ender‑3 V3 ·
-**≈ 8 h 30 min** en una Ender‑3 / V2 clásica a 50 mm/s. Las dos quedan por debajo de las 10 h.
+**Tiempo total del diseño** (las 7 camas, calculado con un slicer real):
+**≈ 3 h 20 min** en Creality K1 / Ender‑3 V3 o Bambu A1/P1S ·
+**≈ 8 h 30 min** en una Ender‑3 / V2 clásica a 50 mm/s. A eso sumale el calentado de cada
+cama y los 5 cambios de filamento (unos 3 min cada uno): sigue por debajo de las 10 h.
 El detalle por impresión está en el [LEEME del diseño](salida/cuenta1_tienda_yankee_itau/LEEME.md).
 
 ### ¿Por qué hay "cambio de filamento" si las piezas van separadas?
@@ -63,15 +68,23 @@ Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 1
 | Borde (brim) | no; usalo solo si el panel se te levanta en las puntas |
 | Cama | ≥ 200 mm de lado: el panel mide 130 × 197 mm. **No entra en una A1 mini (180 mm).** |
 
-### Cambio de filamento según el slicer
+### Pausa para el cambio de filamento
 
-* **PrusaSlicer**: ya viene marcado. Al laminar vas a ver el marcador en 2,00 mm en la barra de capas.
-* **Bambu Studio / OrcaSlicer**: abrí el 3MF (si pregunta, aceptá cargar la geometría) y laminá.
-  Si en la barra de capas no aparece un marcador en 2,00 mm, andá a la **capa 10 (2,00 mm)**,
-  tocá el **"+"** y elegí **"Añadir cambio de color/filamento"**.
-  * Sin AMS: la impresora se pausa, cambiás el filamento a mano y le das a continuar.
-  * Con AMS: elegí el filamento del 2º color y el cambio es automático.
-* **Cura**: *Extensiones → Post procesamiento → Modificar G-code → Filament Change*, en la capa 10.
+**Creality Print** (camas 3 a 7):
+
+1. Abrí el 3MF de esa cama y elegí tu impresora, PLA y capa de **0,2 mm**. Laminá.
+2. En la barra de capas de la derecha subí hasta la **capa 10**, la que muestra **2,00 mm**.
+   Es la primera capa de las letras, el QR o el ícono.
+3. Clic derecho en el **"+"** de esa capa → **"Agregar pausa"**. Si tu versión no tiene esa opción,
+   usá "Agregar cambio de filamento".
+4. Volvé a laminar y mandá a imprimir. Cuando la impresora se detenga en esa capa: retirá el
+   filamento, cargá el del 2º color, purgá hasta que salga limpio y reanudá.
+
+En las camas 1 y 2 no hay pausa: se imprimen de un solo color.
+
+**Otros slicers**: PrusaSlicer ya trae la pausa marcada en 2,00 mm. En Bambu Studio / OrcaSlicer es
+igual que en Creality Print (capa 10, "+"). En Cura: *Extensiones → Post procesamiento → Modificar
+G-code → Filament Change* en la capa 10.
 
 ---
 

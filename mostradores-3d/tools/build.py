@@ -65,6 +65,13 @@ PIEZAS = [
 ]
 
 
+# nombre corto de cada pieza (para el nombre del archivo)
+SLUG = {"Base": "base", "Panel": "panel", "Soporte lateral 1": "soportes", "Soporte lateral 2": "soportes",
+        "Logo banco": "logo-banco", "Marco tarjeta": "marco-tarjeta", "Ficha QR": "ficha-qr",
+        "Ficha NFC": "ficha-nfc"}
+ORDEN = [n for n, _ in PIEZAS]
+
+
 # ----------------------------------------------------------------- utilidades
 def hexcol(cfg, clave):
     nombre = cfg["colores"][clave]
@@ -157,13 +164,15 @@ def piezas_con_mallas(cfg, mallas):
 
 
 def agrupar(piezas):
-    """Agrupa por (color de la pieza, color del detalle) y acomoda en camas."""
+    """Cada pieza con cambio de color va sola en su cama (para poner la pausa
+    a mano en el slicer). Las piezas de un solo color se juntan por color."""
     grupos = {}
     for p in piezas:
-        grupos.setdefault(p["firma"], []).append(p)
+        clave = (p["firma"], p["nombre"]) if p["firma"][1] else (p["firma"], "")
+        grupos.setdefault(clave, []).append(p)
     trabajos = []
     util = CAMA - 2 * MARGEN
-    for firma, ps in grupos.items():
+    for (firma, _), ps in grupos.items():
         ps = sorted(ps, key=lambda p: -(p["mx"][1] - p["mn"][1]))
         camas, actual, cx, cw, y = [], [], 0.0, 0.0, 0.0
         for p in ps:
@@ -185,18 +194,20 @@ def agrupar(piezas):
             ox, oy = (CAMA - ancho) / 2, (CAMA - alto) / 2
             trabajos.append(dict(firma=firma, items=[(p, ox + x, oy + y) for p, x, y in cama]))
     # primero lo que no lleva cambio de color, después el resto
-    trabajos.sort(key=lambda t: (t["firma"][1] is not None, ))
+    trabajos.sort(key=lambda t: (t["firma"][1] is not None, ORDEN.index(t["items"][0][0]["nombre"])))
     return trabajos
 
 
 def nombre_trabajo(i, t):
     a, b = t["firma"]
-    nombres = sorted({p["nombre"].split(" ")[0].lower() for p, _, _ in t["items"]},
-                     key=lambda s: ["base", "panel", "ficha", "soporte", "logo", "marco"].index(s)
-                     if s in ["base", "panel", "ficha", "soporte", "logo", "marco"] else 9)
-    piezas = "_".join(nombres)
-    col = a.upper().replace(" ", "-") + (f"_cambia-a_{b.upper().replace(' ', '-')}" if b else "")
-    return f"{i}_{piezas}__{col}.3mf"
+    nombres = []
+    for p, _, _ in t["items"]:
+        if SLUG[p["nombre"]] not in nombres:
+            nombres.append(SLUG[p["nombre"]])
+    col = a.upper().replace(" ", "-")
+    if b:
+        col += f"__PAUSA-capa{round(Z_CAMBIO / CAPA)}-{Z_CAMBIO:.1f}mm__{b.upper().replace(' ', '-')}"
+    return f"{i}_{'_'.join(nombres)}__{col}.3mf"
 
 
 def escribir_3mf(t, destino, miniatura=None):
@@ -281,12 +292,8 @@ def escribir_3mf(t, destino, miniatura=None):
                        '<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_print_z>\n'
                        f'<code print_z="{Z_CAMBIO}" type="0" extruder="1" color="{h}" extra="" gcode="M600"/>\n'
                        '<mode value="SingleExtruder"/>\n</custom_gcodes_per_print_z>\n')
-            # Bambu Studio / OrcaSlicer (si no lo toma, se agrega a mano: ver LEEME)
-            z.writestr("Metadata/custom_gcode_per_layer.xml",
-                       '<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n'
-                       '<plate_info id="1"/>\n'
-                       f'<layer top_z="{Z_CAMBIO}" type="0" extruder="1" color="{h}" extra="" gcode="M600"/>\n'
-                       '<mode value="SingleExtruder"/>\n</plate>\n</custom_gcodes_per_layer>\n')
+            # En Creality Print / Orca / Bambu Studio la pausa se pone a mano (ver README):
+            # no se incrusta un M600 que algunas impresoras no ejecutan.
 
 
 # ----------------------------------------------------------------- vistas
@@ -365,8 +372,8 @@ def escribir_leeme(cfg, resumen, out):
     L = [f"# {cfg['tienda_linea1']} {cfg['tienda_linea2']} · {cfg['tarjeta_titulo']} · cuenta {cfg['campos'][0][1]}",
          "", "Archivo generado por `tools/build.py`. Instrucciones completas en `mostradores-3d/README.md`.",
          "", "![armado](vistas/armado_frente.png)", "",
-         "## Impresiones (cada 3MF = 1 impresión, cama 220 × 220 mm)", "",
-         "| # | Archivo 3MF | Piezas | Color | Cambio de filamento | Filamento | Tiempo (Bambu A1/P1S, K1) | Tiempo (Ender-3 clásica) |",
+         "## Impresiones (cada 3MF = 1 cama = 1 impresión, 220 × 220 mm)", "",
+         "| # | Archivo 3MF | Piezas | Empezar con | Pausa / cambio de filamento | Filamento | Tiempo (K1, Ender-3 V3, Bambu) | Tiempo (Ender-3 / V2 clásica) |",
          "|---|---|---|---|---|---|---|---|"]
     tg = tr = te = 0
     for i, r in enumerate(trab, 1):
@@ -376,12 +383,15 @@ def escribir_leeme(cfg, resumen, out):
         sr = e.get(rap, {}).get("segundos", 0) if rap else 0
         se = e.get(est, {}).get("segundos", 0) if est else 0
         tg, tr, te = tg + g, tr + sr, te + se
-        cambio = (f"a **{b}** en la capa de **{Z_CAMBIO:.1f} mm** (capa 10)" if b else "no")
+        cambio = (f"**PAUSA en la capa {round(Z_CAMBIO / CAPA)} ({Z_CAMBIO:.2f} mm)** → poner **{b}**" if b else "no")
         L.append(f"| {i} | `{r['archivo']}` | {', '.join(r['piezas'])} | {a} | {cambio} | "
                  f"{g:.0f} g | {hm(sr) if sr else '-'} | {hm(se) if se else '-'} |")
     L.append(f"| | **TOTAL** | | | | **{tg:.0f} g** | **{hm(tr)}** | **{hm(te)}** |")
     L += ["", "Tiempos calculados con PrusaSlicer (PLA, capa 0.2 mm, 2 paredes, relleno 10 % giroide). "
-          "No incluyen calentar la cama ni los cambios de filamento (~3 min cada uno).", ""]
+          "No incluyen calentar la cama ni los cambios de filamento (~3 min cada uno).", "",
+          "**Pausa en Creality Print:** laminá, en la barra de capas de la derecha subí hasta la capa "
+          f"**{round(Z_CAMBIO / CAPA)}** (la que dice **{Z_CAMBIO:.2f}**), clic derecho en el **+** → **Agregar pausa**. "
+          "Cuando la impresora se detenga: retirá el filamento, cargá el del 2º color, purgá un poco y reanudá.", ""]
     q = next((r["verificacion_qr"] for r in resumen if "verificacion_qr" in r), None)
     if q:
         L.append(f"Verificación del QR sobre el modelo 3D: **{'se lee bien' if q['ok'] else 'NO se pudo leer'}** "

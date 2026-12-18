@@ -4,18 +4,22 @@ Archivo generado por `tools/build.py`. Instrucciones completas en `mostradores-3
 
 ![armado](vistas/armado_frente.png)
 
-## Impresiones (cada 3MF = 1 impresión, cama 220 × 220 mm)
+## Impresiones (cada 3MF = 1 cama = 1 impresión, 220 × 220 mm)
 
-| # | Archivo 3MF | Piezas | Color | Cambio de filamento | Filamento | Tiempo (Bambu A1/P1S, K1) | Tiempo (Ender-3 clásica) |
+| # | Archivo 3MF | Piezas | Empezar con | Pausa / cambio de filamento | Filamento | Tiempo (K1, Ender-3 V3, Bambu) | Tiempo (Ender-3 / V2 clásica) |
 |---|---|---|---|---|---|---|---|
 | 1 | `1_base__BLANCO.3mf` | Base | blanco | no | 29 g | 0 h 53 min | 2 h 15 min |
-| 2 | `2_soporte__NEGRO.3mf` | Soporte lateral 1, Soporte lateral 2 | negro | no | 6 g | 0 h 12 min | 0 h 32 min |
-| 3 | `3_panel_ficha__BLANCO_cambia-a_NEGRO.3mf` | Panel, Ficha QR, Ficha NFC | blanco | a **negro** en la capa de **2.0 mm** (capa 10) | 59 g | 1 h 47 min | 4 h 36 min |
-| 4 | `4_logo__NARANJA_cambia-a_BLANCO.3mf` | Logo banco | naranja | a **blanco** en la capa de **2.0 mm** (capa 10) | 3 g | 0 h 06 min | 0 h 16 min |
-| 5 | `5_marco__GRIS-CLARO_cambia-a_NEGRO.3mf` | Marco tarjeta | gris claro | a **negro** en la capa de **2.0 mm** (capa 10) | 9 g | 0 h 18 min | 0 h 46 min |
+| 2 | `2_soportes__NEGRO.3mf` | Soporte lateral 1, Soporte lateral 2 | negro | no | 6 g | 0 h 12 min | 0 h 32 min |
+| 3 | `3_panel__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf` | Panel | blanco | **PAUSA en la capa 10 (2.00 mm)** → poner **negro** | 50 g | 1 h 29 min | 3 h 50 min |
+| 4 | `4_logo-banco__NARANJA__PAUSA-capa10-2.0mm__BLANCO.3mf` | Logo banco | naranja | **PAUSA en la capa 10 (2.00 mm)** → poner **blanco** | 3 g | 0 h 06 min | 0 h 16 min |
+| 5 | `5_marco-tarjeta__GRIS-CLARO__PAUSA-capa10-2.0mm__NEGRO.3mf` | Marco tarjeta | gris claro | **PAUSA en la capa 10 (2.00 mm)** → poner **negro** | 9 g | 0 h 18 min | 0 h 46 min |
+| 6 | `6_ficha-qr__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf` | Ficha QR | blanco | **PAUSA en la capa 10 (2.00 mm)** → poner **negro** | 5 g | 0 h 12 min | 0 h 30 min |
+| 7 | `7_ficha-nfc__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf` | Ficha NFC | blanco | **PAUSA en la capa 10 (2.00 mm)** → poner **negro** | 3 g | 0 h 06 min | 0 h 15 min |
 | | **TOTAL** | | | | **106 g** | **3 h 19 min** | **8 h 27 min** |
 
 Tiempos calculados con PrusaSlicer (PLA, capa 0.2 mm, 2 paredes, relleno 10 % giroide). No incluyen calentar la cama ni los cambios de filamento (~3 min cada uno).
+
+**Pausa en Creality Print:** laminá, en la barra de capas de la derecha subí hasta la capa **10** (la que dice **2.00**), clic derecho en el **+** → **Agregar pausa**. Cuando la impresora se detenga: retirá el filamento, cargá el del 2º color, purgá un poco y reanudá.
 
 Verificación del QR sobre el modelo 3D: **se lee bien** → `https://itacannelyankee1.netlify.app`
 
