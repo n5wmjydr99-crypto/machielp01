@@ -1,0 +1,40 @@
+{
+  "carpeta": "cuenta2_tienda_yankee_itau",
+  "impresora": "Creality SparkX i7",
+  "cama_mm": 260,
+  "tienda_linea1": "TiENDA",
+  "tienda_linea2": "YANKEE",
+  "logo_banco_texto": "itaú",
+  "tarjeta_titulo": "CANELL S.R.L.",
+  "tarjeta_subtitulo": "Datos para transferencia bancaria",
+  "campos": [
+    [
+      "Número de cuenta",
+      "720109476"
+    ],
+    [
+      "RUC",
+      "80118681-1"
+    ],
+    [
+      "Titular",
+      "CANELL S.R.L."
+    ],
+    [
+      "Banco",
+      "Itaú"
+    ]
+  ],
+  "qr_contenido": "https://itayankee2.netlify.app",
+  "indicaciones": true,
+  "indicacion_qr": "ESCANEÁ EL QR",
+  "indicacion_nfc": "ACERCÁ TU CELULAR",
+  "colores": {
+    "base": "blanco",
+    "panel": "blanco",
+    "texto": "negro",
+    "logo": "naranja",
+    "soporte": "blanco",
+    "ficha": "blanco"
+  }
+}

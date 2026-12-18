@@ -1,0 +1,104 @@
+[
+  {
+    "archivo_unico": "cuenta2_tienda_yankee_itau__3_camas.3mf",
+    "camas": [
+      "1 Base + Soportes (blanco)",
+      "2 Logo banco (naranja)",
+      "3 Panel + Ficha QR + Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro"
+    ]
+  },
+  {
+    "archivo": "1_base_soportes__BLANCO.3mf",
+    "firma": [
+      "blanco",
+      null
+    ],
+    "piezas": [
+      "Base",
+      "Soporte lateral 1",
+      "Soporte lateral 2"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "2h 47m 38s",
+        "gramos": 34.79,
+        "metros": 11.66543,
+        "z_cambio": null,
+        "z_max": 8.0,
+        "segundos": 10058
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1h 6m 26s",
+        "gramos": 34.79,
+        "metros": 11.66543,
+        "z_cambio": null,
+        "z_max": 8.0,
+        "segundos": 3986
+      }
+    }
+  },
+  {
+    "archivo": "2_logo-banco__NARANJA.3mf",
+    "firma": [
+      "naranja",
+      null
+    ],
+    "piezas": [
+      "Logo banco"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "15m 49s",
+        "gramos": 2.7,
+        "metros": 0.9064099999999999,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 949
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "6m 36s",
+        "gramos": 2.7,
+        "metros": 0.9064099999999999,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 396
+      }
+    }
+  },
+  {
+    "archivo": "3_panel_ficha-qr_ficha-nfc__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf",
+    "firma": [
+      "blanco",
+      "negro"
+    ],
+    "piezas": [
+      "Panel",
+      "Ficha QR",
+      "Ficha NFC"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "4h 41m 5s",
+        "gramos": 59.68,
+        "metros": 20.00859,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 16865
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1h 49m 32s",
+        "gramos": 59.68,
+        "metros": 20.00863,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 6572
+      }
+    }
+  },
+  {
+    "verificacion_qr": {
+      "ok": true,
+      "leido": "https://itayankee2.netlify.app"
+    }
+  }
+]

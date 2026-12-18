@@ -647,6 +647,8 @@ def escribir_leeme(cfg, resumen, out):
           "**Pausa en Creality Print:** laminá, en la barra de capas de la derecha subí hasta la capa "
           f"**{round(Z_CAMBIO / CAPA)}** (la que dice **{Z_CAMBIO:.2f}**), clic derecho en el **+** → **Agregar pausa**. "
           "Cuando la impresora se detenga: retirá el filamento, cargá el del 2º color, purgá un poco y reanudá.", ""]
+    L += [f"**Sticker NFC de esta cuenta:** grabalo con NFC Tools (*Escribir → Agregar registro → URL*) con "
+          f"`{cfg['qr_contenido']}`, el mismo link del QR.", ""]
     q = next((r["verificacion_qr"] for r in resumen if "verificacion_qr" in r), None)
     if q:
         L.append(f"Verificación del QR sobre el modelo 3D: **{'se lee bien' if q['ok'] else 'NO se pudo leer'}** "

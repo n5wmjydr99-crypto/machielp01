@@ -24,8 +24,8 @@ cambiar. Como respaldo, las mismas 3 camas también están como archivos sueltos
 
 | Diseño | Carpeta | Estado |
 |---|---|---|
-| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__3_camas.3mf` | listo |
-| 2 | — | falta que me pases los datos |
+| 1 · Tienda Yankee · Itaú · CANELL S.R.L. (cuenta 720109475) | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__3_camas.3mf` | listo |
+| 2 · Tienda Yankee · Itaú · CANELL S.R.L. (cuenta 720109476) | [`salida/cuenta2_tienda_yankee_itau`](salida/cuenta2_tienda_yankee_itau/LEEME.md) → `cuenta2_tienda_yankee_itau__3_camas.3mf` | listo |
 | 3 | — | falta que me pases los datos |
 | 4 | — | falta que me pases los datos |
 
@@ -118,7 +118,9 @@ G-code → Filament Change* en la capa 10.
 
 1. **NFC**: comprá un sticker NFC redondo **NTAG213 o NTAG215 de 25 o 30 mm**. Antes de pegarlo,
    grabalo con la app gratuita **NFC Tools**: *Escribir → Agregar registro → URL* con el mismo link
-   del QR (`https://itacannelyankee1.netlify.app`). Pegalo en el hueco redondo del fondo del
+   del QR **de esa cuenta** (está en el LEEME de cada diseño: cuenta 1 →
+   `https://itacannelyankee1.netlify.app`, cuenta 2 → `https://itayankee2.netlify.app`).
+   Ojo con no mezclar los stickers entre mostradores. Pegalo en el hueco redondo del fondo del
    alojamiento derecho de la base. La ficha NFC va encima y lo tapa.
 2. **Panel → base**: meté las 3 lengüetas de abajo del panel en las 3 ranuras traseras de la base.
 3. **Soportes**: cada soporte tiene una lengüeta abajo, que va a la ranura de la base, y otra

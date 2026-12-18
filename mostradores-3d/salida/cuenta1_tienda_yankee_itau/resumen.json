@@ -78,17 +78,17 @@
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "4h 41m 23s",
+        "tiempo": "4h 41m 26s",
         "gramos": 59.7,
-        "metros": 20.017049999999998,
+        "metros": 20.0169,
         "z_cambio": 2.0,
         "z_max": 2.6,
-        "segundos": 16883
+        "segundos": 16886
       },
       "rapido_sparkx-i7": {
         "tiempo": "1h 49m 41s",
         "gramos": 59.7,
-        "metros": 20.017049999999998,
+        "metros": 20.016939999999998,
         "z_cambio": 2.0,
         "z_max": 2.6,
         "segundos": 6581

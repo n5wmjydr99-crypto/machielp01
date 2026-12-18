@@ -25,6 +25,8 @@ Tiempos calculados con PrusaSlicer (PLA, capa 0.2 mm, 2 paredes, relleno 10 % gi
 
 **Pausa en Creality Print:** laminá, en la barra de capas de la derecha subí hasta la capa **10** (la que dice **2.00**), clic derecho en el **+** → **Agregar pausa**. Cuando la impresora se detenga: retirá el filamento, cargá el del 2º color, purgá un poco y reanudá.
 
+**Sticker NFC de esta cuenta:** grabalo con NFC Tools (*Escribir → Agregar registro → URL*) con `https://itacannelyankee1.netlify.app`, el mismo link del QR.
+
 Verificación del QR sobre el modelo 3D: **se lee bien** → `https://itacannelyankee1.netlify.app`
 
 ## Vistas
