@@ -165,6 +165,27 @@ Para cada cuenta pasame lo mismo que para la primera: la foto del bloc (si cambi
 diseño), los datos de la tarjeta, el banco y el **QR** (imagen o link). Con eso se genera un
 `disenos/cuentaN.json` y salen los 3MF con el mismo sistema de piezas.
 
+### Archivos para CAD (SketchUp, Fusion 360...)
+
+Cada diseño tiene un `salida/<carpeta>/<carpeta>__CAD.zip` con el mostrador **armado**, en
+milímetros y con los colores de impresión:
+
+| Archivo | Para | Cómo abrirlo |
+|---|---|---|
+| `<carpeta>_armado.step` | **Fusion 360**, SolidWorks, Onshape, FreeCAD, Inventor | Fusion: *Archivo → Abrir → Abrir desde mi equipo*. Cada pieza queda como componente con sus cuerpos sólidos y su color. |
+| `<carpeta>_armado.dae` | **SketchUp** (escritorio y iPad) | *Archivo → Importar →* COLLADA (.dae). En *Opciones* activá **unir caras coplanares** (*Merge coplanar faces*) para que no se vean los triangulitos. Cada pieza queda como un grupo con su material. |
+| `stl/*.stl` | cualquier programa (también SketchUp Free, Blender, Tinkercad) | Importalos todos con unidades en **milímetros**: ya vienen en su lugar y se arman solos. Un archivo por pieza y color. |
+
+* Los relieves negros (textos, QR, ícono NFC) y los logos son cuerpos aparte, para poder
+  cambiarles el color o moverlos.
+* Las curvas vienen en tramos rectos chiquitos, igual que en la impresión. Se pueden medir y
+  modificar sin problema.
+* En el diseño 4 el logo de Interfisa va **sin los puentecitos**, como queda ya pegado. Para
+  imprimir usá siempre el 3MF.
+
+Para regenerarlos: `python3 tools/exportar_cad.py disenos/cuenta1.json` (después de `build.py`;
+necesita además `pip install cadquery-ocp`).
+
 ### Regenerar o editar (en una computadora)
 
 Requisitos: **OpenSCAD 2021+**, **Python 3** con `pip install numpy segno shapely`. Para las

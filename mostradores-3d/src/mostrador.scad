@@ -430,6 +430,35 @@ module despiece() {
 }
 
 // =====================================================================
+//  UNA PARTE SOLA EN SU LUGAR DEL ARMADO (lo usa exportar_cad.py)
+//  openscad -D part="armado" -D PIEZA="panel_body" [-D IDX=1]
+// =====================================================================
+module parte(p) {
+    if      (p == "base")         base();
+    else if (p == "panel_body")   panel_body();
+    else if (p == "panel_txt")    panel_txt();
+    else if (p == "panel_pernos") panel_pernos();
+    else if (p == "tile_body")    tile_body();
+    else if (p == "tile_det")     tile_det();
+    else if (p == "txt_body")     txt_body();
+    else if (p == "gusset")       gusset();
+    else if (p == "qr_body")      qr_body();
+    else if (p == "qr_det")       qr_det();
+    else if (p == "nfc_body")     nfc_body();
+    else if (p == "nfc_det")      nfc_det();
+}
+module en_armado(p, i = 0) {
+    if (p == "base") children();
+    else if (p == "panel_body" || p == "panel_txt" || p == "panel_pernos") en_panel() children();
+    else if (p == "tile_body" || p == "tile_det" || p == "txt_body")
+        sobre_panel(LOGO_U, LOGO_V) translate([0, 0, LOGO_TIPO == "interfisa" ? -LOGO_HUECO : 0]) children();
+    else if (p == "gusset")
+        multmatrix([[0, 0, 1, G_X[i]], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) children();
+    else if (p == "qr_body" || p == "qr_det")   translate([QR_X,  FICHA_Y, BASE_H - POCKET]) children();
+    else if (p == "nfc_body" || p == "nfc_det") translate([NFC_X, FICHA_Y, BASE_H - POCKET]) children();
+}
+
+// =====================================================================
 //  SELECTOR DE PIEZA (lo usa build.py)
 // =====================================================================
 if      (part == "base")       base();
@@ -453,4 +482,5 @@ else if (part == "logo_vista")  { color(COL_PANEL) translate([-4, -4, -1]) cube(
 else if (part == "panel_vista") { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det();
                                   translate([LOGO_U, LOGO_V, PLACA_T]) logo_en_panel($puentes = false); }
 else if (part == "despiece")    despiece();
+else if (part == "armado")      en_armado(PIEZA, is_undef(IDX) ? 0 : IDX) parte(PIEZA, $puentes = false);
 else                            assembly();
