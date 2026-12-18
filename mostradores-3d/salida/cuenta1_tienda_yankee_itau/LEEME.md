@@ -4,9 +4,15 @@ Archivo generado por `tools/build.py`. Instrucciones completas en `mostradores-3
 
 ![armado](vistas/armado_frente.png)
 
-## Impresiones (cada 3MF = 1 cama = 1 impresión, 220 × 220 mm)
+## Archivo único
 
-| # | Archivo 3MF | Piezas | Empezar con | Pausa / cambio de filamento | Filamento | Tiempo (K1, Ender-3 V3, Bambu) | Tiempo (Ender-3 / V2 clásica) |
+**`cuenta1_tienda_yankee_itau__7_camas.3mf`**: un solo 3MF con **7 camas (placas)**, una impresión por cama. Abrilo en Creality Print (o Bambu Studio / OrcaSlicer) con **"Abrir como proyecto"**. Cada cama tiene en el nombre la pieza, el color y la pausa.
+
+Si tu programa no muestra las camas separadas, usá los mismos archivos uno por uno de [`camas_separadas/`](camas_separadas/).
+
+## Camas (cama 220 × 220 mm)
+
+| Cama | Archivo suelto | Piezas | Empezar con | Pausa / cambio de filamento | Filamento | Tiempo (K1, Ender-3 V3, Bambu) | Tiempo (Ender-3 / V2 clásica) |
 |---|---|---|---|---|---|---|---|
 | 1 | `1_base__BLANCO.3mf` | Base | blanco | no | 29 g | 0 h 53 min | 2 h 15 min |
 | 2 | `2_soportes__NEGRO.3mf` | Soporte lateral 1, Soporte lateral 2 | negro | no | 6 g | 0 h 12 min | 0 h 32 min |

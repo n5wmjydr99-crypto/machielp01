@@ -1,5 +1,17 @@
 [
   {
+    "archivo_unico": "cuenta1_tienda_yankee_itau__7_camas.3mf",
+    "camas": [
+      "1 Base (blanco)",
+      "2 Soportes (negro)",
+      "3 Panel (blanco) PAUSA capa 10 (2.0 mm) -> negro",
+      "4 Logo banco (naranja) PAUSA capa 10 (2.0 mm) -> blanco",
+      "5 Marco tarjeta (gris claro) PAUSA capa 10 (2.0 mm) -> negro",
+      "6 Ficha QR (blanco) PAUSA capa 10 (2.0 mm) -> negro",
+      "7 Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro"
+    ]
+  },
+  {
     "archivo": "1_base__BLANCO.3mf",
     "firma": [
       "blanco",
@@ -67,20 +79,20 @@
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "3h 50m 21s",
+        "tiempo": "3h 50m 26s",
+        "gramos": 50.47,
+        "metros": 16.921490000000002,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 13826
+      },
+      "rapido_k1-ender3v3-bambu": {
+        "tiempo": "1h 29m 15s",
         "gramos": 50.47,
         "metros": 16.921470000000003,
         "z_cambio": 2.0,
         "z_max": 2.6,
-        "segundos": 13821
-      },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "1h 29m 14s",
-        "gramos": 50.47,
-        "metros": 16.92115,
-        "z_cambio": 2.0,
-        "z_max": 2.6,
-        "segundos": 5354
+        "segundos": 5355
       }
     }
   },

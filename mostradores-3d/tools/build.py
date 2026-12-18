@@ -296,6 +296,140 @@ def escribir_3mf(t, destino, miniatura=None):
             # no se incrusta un M600 que algunas impresoras no ejecutan.
 
 
+# ----------------------------------------------------------------- 3MF único con varias camas
+def _x(s):
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            .replace('"', "&quot;"))
+
+
+def _uuid(n, tipo):
+    return f"{n:08x}-{tipo:04x}-4000-8000-{n * 7919 + tipo:012x}"
+
+
+def nombre_cama(i, t):
+    a, b = t["firma"]
+    piezas = " + ".join(dict.fromkeys(p["nombre"].replace(" lateral 1", "s").replace(" lateral 2", "s")
+                                      for p, _, _ in t["items"]))
+    txt = f"{i} {piezas} ({a})"
+    if b:
+        txt += f" PAUSA capa {round(Z_CAMBIO / CAPA)} ({Z_CAMBIO:.1f} mm) -> {b}"
+    return txt
+
+
+def escribir_3mf_proyecto(trabajos, destino, minis):
+    """Un solo 3MF con una cama (placa) por trabajo, en el formato de proyecto
+    de Bambu Studio / OrcaSlicer / Creality Print 6 (extensión de producción
+    3MF + Metadata/model_settings.config con las placas).
+
+    Las placas se ubican como lo hacen esos programas: en grilla de
+    ceil(sqrt(n)) columnas, separadas 1,2 x el tamaño de la cama.
+    """
+    n = len(trabajos)
+    r = round(n ** 0.5)
+    cols = r + 1 if n ** 0.5 > r else r
+    paso = CAMA * 1.2
+    ns = ('xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
+          'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" '
+          'xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p"')
+    # "BambuStudio-..." es la marca de formato que reconocen Bambu Studio, Orca y
+    # Creality Print para leer las placas; no es un archivo hecho con Bambu Studio.
+    main = ['<?xml version="1.0" encoding="UTF-8"?>',
+            f'<model unit="millimeter" xml:lang="en-US" {ns}>',
+            '<metadata name="Application">BambuStudio-01.09.00.70</metadata>',
+            '<metadata name="BambuStudio:3mfVersion">1</metadata>',
+            '<metadata name="Title">Mostrador QR + NFC</metadata>',
+            '<metadata name="Description">Generado por mostradores-3d/tools/build.py</metadata>',
+            "<resources>"]
+    build, rels, conf, placas, ensamble, archivos = [], [], ['<?xml version="1.0" encoding="UTF-8"?>', "<config>"], [], [], {}
+    gid, ident = 1, 100
+    for k, t in enumerate(trabajos):
+        fila, col = divmod(k, cols)
+        ox, oy = col * paso, -fila * paso
+        instancias = []
+        for p, x, y in t["items"]:
+            cx, cy = (p["mn"][0] + p["mx"][0]) / 2, (p["mn"][1] + p["mx"][1]) / 2
+            sub, partes = [], []
+            for v in p["vols"]:
+                verts, faces = indexar(v["tris"])
+                verts = verts - np.array([cx, cy, p["mn"][2]])
+                sid = gid
+                gid += 1
+                sub.append(f'<object id="{sid}" p:UUID="{_uuid(sid, 1)}" type="model"><mesh><vertices>'
+                           + "".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in verts)
+                           + "</vertices><triangles>"
+                           + "".join(f'<triangle v1="{i}" v2="{j}" v3="{q}"/>' for i, j, q in faces)
+                           + "</triangles></mesh></object>")
+                partes.append((sid, v["nombre"]))
+            oid = gid
+            gid += 1
+            ruta = f"/3D/Objects/object_{oid}.model"
+            archivos[ruta[1:]] = "\n".join(
+                ['<?xml version="1.0" encoding="UTF-8"?>', f'<model unit="millimeter" xml:lang="en-US" {ns}>',
+                 '<metadata name="BambuStudio:3mfVersion">1</metadata>', "<resources>", *sub,
+                 "</resources>", "<build/>", "</model>"])
+            rels.append(f'<Relationship Target="{ruta}" Id="rel-{oid}" '
+                        'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>')
+            main.append(f'<object id="{oid}" p:UUID="{_uuid(oid, 2)}" type="model"><components>'
+                        + "".join(f'<component p:path="{ruta}" objectid="{sid}" p:UUID="{_uuid(sid, 3)}" '
+                                  'transform="1 0 0 0 1 0 0 0 1 0 0 0"/>' for sid, _ in partes)
+                        + "</components></object>")
+            tx = f"1 0 0 0 1 0 0 0 1 {ox + x + (cx - p['mn'][0]):.4f} {oy + y + (cy - p['mn'][1]):.4f} 0"
+            build.append(f'<item objectid="{oid}" p:UUID="{_uuid(oid, 4)}" transform="{tx}" printable="1"/>')
+            ensamble.append(f'<assemble_item object_id="{oid}" instance_id="0" transform="{tx}" offset="0 0 0"/>')
+            conf += [f'<object id="{oid}">', f'<metadata key="name" value="{_x(p["nombre"])}"/>',
+                     '<metadata key="extruder" value="1"/>']
+            for sid, vn in partes:
+                conf += [f'<part id="{sid}" subtype="normal_part">', f'<metadata key="name" value="{_x(vn)}"/>',
+                         '<metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>',
+                         '<mesh_stat edges_fixed="0" degenerate_facets="0" facets_removed="0" '
+                         'facets_reversed="0" backwards_edges="0"/>', "</part>"]
+            conf.append("</object>")
+            instancias.append((oid, ident))
+            ident += 1
+        pl = ["<plate>", f'<metadata key="plater_id" value="{k + 1}"/>',
+              f'<metadata key="plater_name" value="{_x(nombre_cama(k + 1, t))}"/>',
+              '<metadata key="locked" value="false"/>']
+        if minis and minis[k]:
+            pl.append(f'<metadata key="thumbnail_file" value="Metadata/plate_{k + 1}.png"/>')
+        for oid, idn in instancias:
+            pl += ["<model_instance>", f'<metadata key="object_id" value="{oid}"/>',
+                   '<metadata key="instance_id" value="0"/>', f'<metadata key="identify_id" value="{idn}"/>',
+                   "</model_instance>"]
+        pl.append("</plate>")
+        placas += pl
+    main += ["</resources>", f'<build p:UUID="{_uuid(0, 5)}">', *build, "</build>", "</model>"]
+    conf += placas + ["<assemble>", *ensamble, "</assemble>", "</config>"]
+
+    tipos = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+             '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+             '<Default Extension="png" ContentType="image/png"/>'
+             '<Default Extension="config" ContentType="text/xml"/></Types>')
+    rels_raiz = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+                 '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                 '<Relationship Target="/3D/3dmodel.model" Id="rel-1" '
+                 'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+                 + ('<Relationship Target="/Metadata/plate_1.png" Id="rel-2" '
+                    'Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/>'
+                    if minis and minis[0] else "") + "</Relationships>")
+    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", tipos)
+        z.writestr("_rels/.rels", rels_raiz)
+        z.writestr("3D/3dmodel.model", "\n".join(main))
+        z.writestr("3D/_rels/3dmodel.model.rels",
+                   '<?xml version="1.0" encoding="UTF-8"?>\n'
+                   '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+                   + "".join(rels) + "</Relationships>")
+        for ruta, contenido in archivos.items():
+            z.writestr(ruta, contenido)
+        z.writestr("Metadata/model_settings.config", "\n".join(conf) + "\n")
+        for k, m in enumerate(minis or []):
+            if m:
+                z.write(m, f"Metadata/plate_{k + 1}.png")
+    return cols
+
+
 # ----------------------------------------------------------------- vistas
 def png(scad, salida, camara, tam="1400,1400", proy="p", extra=()):
     cmd = ["xvfb-run", "-a", "openscad", "-o", str(salida), f"--imgsize={tam}",
@@ -371,10 +505,18 @@ def escribir_leeme(cfg, resumen, out):
     est = next((p for p in perfiles if p.startswith("estandar")), None)
     L = [f"# {cfg['tienda_linea1']} {cfg['tienda_linea2']} · {cfg['tarjeta_titulo']} · cuenta {cfg['campos'][0][1]}",
          "", "Archivo generado por `tools/build.py`. Instrucciones completas en `mostradores-3d/README.md`.",
-         "", "![armado](vistas/armado_frente.png)", "",
-         "## Impresiones (cada 3MF = 1 cama = 1 impresión, 220 × 220 mm)", "",
-         "| # | Archivo 3MF | Piezas | Empezar con | Pausa / cambio de filamento | Filamento | Tiempo (K1, Ender-3 V3, Bambu) | Tiempo (Ender-3 / V2 clásica) |",
-         "|---|---|---|---|---|---|---|---|"]
+         "", "![armado](vistas/armado_frente.png)", ""]
+    unico = next((r for r in resumen if "archivo_unico" in r), None)
+    if unico:
+        L += ["## Archivo único", "",
+              f"**`{unico['archivo_unico']}`**: un solo 3MF con **{len(unico['camas'])} camas (placas)**, "
+              "una impresión por cama. Abrilo en Creality Print (o Bambu Studio / OrcaSlicer) con "
+              "**\"Abrir como proyecto\"**. Cada cama tiene en el nombre la pieza, el color y la pausa.", "",
+              "Si tu programa no muestra las camas separadas, usá los mismos archivos uno por uno de "
+              "[`camas_separadas/`](camas_separadas/).", ""]
+    L += ["## Camas (cama 220 × 220 mm)", "",
+          "| Cama | Archivo suelto | Piezas | Empezar con | Pausa / cambio de filamento | Filamento | Tiempo (K1, Ender-3 V3, Bambu) | Tiempo (Ender-3 / V2 clásica) |",
+          "|---|---|---|---|---|---|---|---|"]
     tg = tr = te = 0
     for i, r in enumerate(trab, 1):
         a, b = r["firma"]
@@ -426,11 +568,13 @@ def main():
         piezas = piezas_con_mallas(cfg, mallas)
         trabajos = agrupar(piezas)
 
-        resumen = []
+        resumen, minis = [], []
+        (out / "camas_separadas").mkdir()
         for i, t in enumerate(trabajos, 1):
             nombre = nombre_trabajo(i, t)
             mini = miniatura_trabajo(t, tmp, f"t{i}") if vistas else None
-            destino = out / nombre
+            minis.append(mini)
+            destino = out / "camas_separadas" / nombre
             escribir_3mf(t, destino, mini)
             if mini:
                 shutil.copy(mini, out / "vistas" / f"cama_{i}.png")
@@ -440,6 +584,12 @@ def main():
             print(f"  {nombre}: {', '.join(r for r in resumen[-1]['piezas'])}")
             for k, v in est.items():
                 print(f"      {k}: {v}")
+
+        unico = out / f"{cfg['carpeta']}__{len(trabajos)}_camas.3mf"
+        escribir_3mf_proyecto(trabajos, unico, minis)
+        resumen.insert(0, dict(archivo_unico=unico.name,
+                               camas=[nombre_cama(i, t) for i, t in enumerate(trabajos, 1)]))
+        print(f"  ARCHIVO ÚNICO: {unico.name} ({len(trabajos)} camas)")
 
         if vistas:
             print("Renderizando vistas...")

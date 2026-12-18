@@ -7,14 +7,17 @@ del bloc de notas:
 * **Base**: 13 × 7 cm, con un alojamiento redondo para la **ficha QR** y otro para la **ficha NFC**
 * **Soportes laterales curvos**, como en la vista de costado del boceto
 
-Cada pieza se imprime en su color y después se encastra. Todo sale en **archivos 3MF**:
-**cada 3MF es una cama (una impresión)**, con la pieza centrada en una cama de 220 × 220 mm.
-Las piezas que llevan cambio de color van **cada una sola en su cama**, para ponerle la pausa a
-mano en Creality Print (el nombre del archivo ya dice en qué capa va la pausa y a qué color cambiar).
+Cada pieza se imprime en su color y después se encastra. Cada diseño sale en **un solo archivo 3MF
+con 7 camas (placas)**, para camas de 220 × 220 mm (Creality K1 / K1C / Ender‑3 V3). Las piezas que
+llevan cambio de color van **cada una sola en su cama**, para ponerle la pausa a mano en Creality
+Print. El nombre de cada cama dice la pieza, el color inicial, la capa de la pausa y el color al que
+cambiar.
+
+Como respaldo, las mismas 7 camas también están como archivos sueltos en `camas_separadas/`.
 
 | Diseño | Carpeta | Estado |
 |---|---|---|
-| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) | listo |
+| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__7_camas.3mf` | listo |
 | 2 | — | falta que me pases los datos |
 | 3 | — | falta que me pases los datos |
 | 4 | — | falta que me pases los datos |
@@ -72,7 +75,8 @@ Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 1
 
 **Creality Print** (camas 3 a 7):
 
-1. Abrí el 3MF de esa cama y elegí tu impresora, PLA y capa de **0,2 mm**. Laminá.
+1. Abrí el 3MF del diseño eligiendo **"Abrir como proyecto"**. Vas a ver las 7 camas. Elegí tu
+   impresora, PLA y capa de **0,2 mm**, seleccioná una cama y laminala (o "Laminar todo").
 2. En la barra de capas de la derecha subí hasta la **capa 10**, la que muestra **2,00 mm**.
    Es la primera capa de las letras, el QR o el ícono.
 3. Clic derecho en el **"+"** de esa capa → **"Agregar pausa"**. Si tu versión no tiene esa opción,
@@ -81,6 +85,10 @@ Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 1
    filamento, cargá el del 2º color, purgá hasta que salga limpio y reanudá.
 
 En las camas 1 y 2 no hay pausa: se imprimen de un solo color.
+
+Si tu versión de Creality Print no separa las camas al abrir el archivo (por ejemplo, junta todo
+en una sola), usá los archivos de `camas_separadas/`, uno por impresión: tienen las mismas piezas en
+el mismo orden.
 
 **Otros slicers**: PrusaSlicer ya trae la pausa marcada en 2,00 mm. En Bambu Studio / OrcaSlicer es
 igual que en Creality Print (capa 10, "+"). En Cura: *Extensiones → Post procesamiento → Modificar
