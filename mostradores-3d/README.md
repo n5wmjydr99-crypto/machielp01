@@ -8,16 +8,21 @@ del bloc de notas:
 * **Soportes laterales curvos**, como en la vista de costado del boceto
 
 Cada pieza se imprime en su color y después se encastra. Cada diseño sale en **un solo archivo 3MF
-con 7 camas (placas)**, para camas de 220 × 220 mm (Creality K1 / K1C / Ender‑3 V3). Las piezas que
-llevan cambio de color van **cada una sola en su cama**, para ponerle la pausa a mano en Creality
-Print. El nombre de cada cama dice la pieza, el color inicial, la capa de la pausa y el color al que
-cambiar.
+con 4 camas (placas)**, preparado para la **Creality SparkX i7 (cama de 260 × 260 mm)**:
 
-Como respaldo, las mismas 7 camas también están como archivos sueltos en `camas_separadas/`.
+* **Mismo color = misma cama.** Las piezas de un solo color se imprimen juntas (base + soportes en
+  blanco; el logo naranja aparte).
+* **Las piezas de 2 colores van juntas en otra cama, con una sola pausa**: panel + ficha QR + ficha
+  NFC empiezan en blanco y en la capa 10 se cambia a negro.
+* El **logo de Itaú es de un solo color**: una placa naranja con las letras **caladas** (agujeros
+  con la forma de "itaú"). Se pega sobre el panel blanco y las letras se ven en blanco.
+
+El nombre de cada cama dice las piezas, el color inicial, la capa de la pausa y el color al que
+cambiar. Como respaldo, las mismas 4 camas también están como archivos sueltos en `camas_separadas/`.
 
 | Diseño | Carpeta | Estado |
 |---|---|---|
-| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__7_camas.3mf` | listo |
+| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__4_camas.3mf` | listo |
 | 2 | — | falta que me pases los datos |
 | 3 | — | falta que me pases los datos |
 | 4 | — | falta que me pases los datos |
@@ -26,34 +31,43 @@ Como respaldo, las mismas 7 camas también están como archivos sueltos en `cama
 
 ---
 
-## 1. Piezas del diseño 1 (≈106 g de PLA en total)
+## 1. Camas del diseño 1 (≈105 g de PLA en total)
 
-| Cama | Pieza | Empezar con | Pausa |
+| Cama | Piezas | Empezar con | Pausa |
 |---|---|---|---|
-| 1 | Base | blanco | — |
-| 2 | 2 soportes laterales | negro | — |
-| 3 | Panel | blanco | capa 10 (2,0 mm) → **negro** |
-| 4 | Logo del banco | naranja | capa 10 (2,0 mm) → **blanco** |
-| 5 | Marco de la tarjeta de datos | gris claro (o blanco) | capa 10 (2,0 mm) → **negro** |
-| 6 | Ficha QR | blanco | capa 10 (2,0 mm) → **negro** |
-| 7 | Ficha NFC | blanco | capa 10 (2,0 mm) → **negro** |
+| 1 | Base + 2 soportes laterales | blanco | — |
+| 2 | Logo Itaú (calado) | naranja | — |
+| 3 | Panel + ficha QR + ficha NFC | blanco | capa 10 (2,0 mm) → **negro** |
+| 4 | Marco de la tarjeta de datos | gris claro | capa 10 (2,0 mm) → **negro** |
 
-**Tiempo total del diseño** (las 7 camas, calculado con un slicer real):
-**≈ 3 h 20 min** en Creality K1 / Ender‑3 V3 o Bambu A1/P1S ·
-**≈ 8 h 30 min** en una Ender‑3 / V2 clásica a 50 mm/s. A eso sumale el calentado de cada
-cama y los 5 cambios de filamento (unos 3 min cada uno): sigue por debajo de las 10 h.
-El detalle por impresión está en el [LEEME del diseño](salida/cuenta1_tienda_yankee_itau/LEEME.md).
+![Las 4 camas](salida/cuenta1_tienda_yankee_itau/vistas/camas.png)
+
+**Tiempo total del diseño** (las 4 camas, calculado con un slicer real):
+**≈ 3 h 20 min** en la SparkX i7 (perfil rápido, PLA) ·
+**≈ 8 h 30 min** en una impresora lenta (Ender‑3 clásica a 50 mm/s), como referencia. A eso sumale
+el calentado de cada cama y los 2 cambios de filamento (unos 3 min cada uno): sigue muy por debajo
+de las 10 h. El detalle por cama está en el [LEEME del diseño](salida/cuenta1_tienda_yankee_itau/LEEME.md).
+
+* Los **soportes** salen en **blanco** para que compartan la cama con la base. Si los querés en
+  negro, cambiá `"soporte"` a `"negro"` en `disenos/cuenta1.json`: pasan a tener su propia cama.
+* El **marco** gris no entra en la cama del panel (130 + 112 mm de ancho no caben en 260 con
+  margen), por eso va en su propia cama con la misma pausa.
 
 ### ¿Por qué hay "cambio de filamento" si las piezas van separadas?
 
 Los colores grandes son piezas separadas (base, panel, soportes, logo, marco, fichas). Pero las
 letras, los números y el QR no se pueden imprimir sueltos: serían más de 60 piecitas, y un QR no se
 puede armar por partes. Por eso esas piezas se imprimen en su color y **solo las últimas 3 capas
-(0,6 mm de relieve)** salen en el segundo color, con un único cambio de filamento. El video hace lo
-mismo con los íconos de las fichas.
+(0,6 mm de relieve)** salen en el segundo color, con un único cambio de filamento por cama. El video
+hace lo mismo con los íconos de las fichas.
 
 Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 10 con capas de
-0,2 mm)**. Las placas miden 1,8 mm y el relieve va de 1,8 a 2,4 mm.
+0,2 mm)**. Las placas miden 1,8 mm y el relieve va de 1,8 a 2,4 mm (los pernitos de encastre del panel, que
+quedan tapados por el logo y el marco, llegan a 2,6 mm).
+
+El logo de Itaú no necesita cambio: las letras atraviesan la placa naranja. El ojo de la "a" queda
+sostenido por un **puentecito de 1,2 mm** abajo (como en las letras de plantilla), para que no se
+caiga.
 
 ---
 
@@ -69,14 +83,14 @@ Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 1
 | Relleno | 10 %, giroide |
 | Soportes | **no** |
 | Borde (brim) | no; usalo solo si el panel se te levanta en las puntas |
-| Cama | ≥ 200 mm de lado: el panel mide 130 × 197 mm. **No entra en una A1 mini (180 mm).** |
+| Cama | preparado para 260 × 260 mm (SparkX i7). Para otra impresora cambiá `"cama_mm"` en el JSON y regenerá. El panel mide 130 × 197 mm: **no entra en una A1 mini (180 mm).** |
 
 ### Pausa para el cambio de filamento
 
-**Creality Print** (camas 3 a 7):
+**Creality Print** (camas 3 y 4):
 
-1. Abrí el 3MF del diseño eligiendo **"Abrir como proyecto"**. Vas a ver las 7 camas. Elegí tu
-   impresora, PLA y capa de **0,2 mm**, seleccioná una cama y laminala (o "Laminar todo").
+1. Abrí el 3MF del diseño eligiendo **"Abrir como proyecto"**. Vas a ver las 4 camas. Elegí la
+   **SparkX i7**, PLA y capa de **0,2 mm**, seleccioná una cama y laminala (o "Laminar todo").
 2. En la barra de capas de la derecha subí hasta la **capa 10**, la que muestra **2,00 mm**.
    Es la primera capa de las letras, el QR o el ícono.
 3. Clic derecho en el **"+"** de esa capa → **"Agregar pausa"**. Si tu versión no tiene esa opción,
@@ -85,6 +99,9 @@ Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 1
    filamento, cargá el del 2º color, purgá hasta que salga limpio y reanudá.
 
 En las camas 1 y 2 no hay pausa: se imprimen de un solo color.
+
+En la cama 3 la pausa sirve para las 3 piezas a la vez (panel, ficha QR y ficha NFC): todas
+cambian a negro en la misma capa.
 
 Si tu versión de Creality Print no separa las camas al abrir el archivo (por ejemplo, junta todo
 en una sola), usá los archivos de `camas_separadas/`, uno por impresión: tienen las mismas piezas en
@@ -108,7 +125,9 @@ G-code → Filament Change* en la capa 10.
 3. **Soportes**: cada soporte tiene una lengüeta abajo, que va a la ranura de la base, y otra
    atrás, que pasa por la ranura del panel. Van uno a cada lado, con la curva hacia adelante.
 4. **Logo y marco**: tienen agujeritos debajo que calzan en los pernos del panel, así quedan
-   derechos solos. Pegalos con una gota de cianoacrilato o con cinta doble faz fina.
+   derechos solos. Pegalos con unas gotas de cianoacrilato o con cinta doble faz fina. En el logo
+   calado, poné el pegamento en la parte naranja (no en las letras) para que no se vea por los
+   agujeros; el panel blanco de abajo es el que forma las letras.
 5. **Fichas**: la ficha QR va en el alojamiento grande y la NFC en el chico. Si quedan flojas,
    usá una gota de pegamento.
 6. Recomendado: poné **cinta doble faz o patitas antideslizantes** debajo de la base. El panel
@@ -127,7 +146,7 @@ diseño), los datos de la tarjeta, el banco y el **QR** (imagen o link). Con eso
 
 ### Regenerar o editar (en una computadora)
 
-Requisitos: **OpenSCAD 2021+**, **Python 3** con `pip install numpy segno`. Para las
+Requisitos: **OpenSCAD 2021+**, **Python 3** con `pip install numpy segno shapely`. Para las
 estimaciones de tiempo hace falta también **PrusaSlicer**; para las vistas, `xvfb-run`;
 para verificar el QR, `zbarimg`.
 
@@ -138,8 +157,10 @@ python3 tools/build.py disenos/cuenta1.json
 
 * Los textos, el link del QR y los colores se cambian en `disenos/cuenta1.json`.
 * Para sacar las leyendas "ESCANEÁ EL QR / ACERCÁ TU CELULAR", poné `"indicaciones": false`.
+* La cama (`"cama_mm"`) y el nombre de la impresora (`"impresora"`) también están en el JSON.
 * Las medidas y tolerancias están al principio de `src/mostrador.scad`.
-* El script exporta las piezas, arma los 3MF, renderiza las vistas, **comprueba que el QR modelado
+* El script cala las letras del logo (con los puentecitos), exporta las piezas, junta en cada
+  cama las de igual color, arma los 3MF, renderiza las vistas, **comprueba que el QR modelado
   en 3D se lea** y lamina cada impresión con dos perfiles (`tools/perfiles/`) para estimar tiempo y
   gramos.
 

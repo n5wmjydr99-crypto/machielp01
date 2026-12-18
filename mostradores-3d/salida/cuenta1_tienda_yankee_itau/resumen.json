@@ -1,131 +1,103 @@
 [
   {
-    "archivo_unico": "cuenta1_tienda_yankee_itau__7_camas.3mf",
+    "archivo_unico": "cuenta1_tienda_yankee_itau__4_camas.3mf",
     "camas": [
-      "1 Base (blanco)",
-      "2 Soportes (negro)",
-      "3 Panel (blanco) PAUSA capa 10 (2.0 mm) -> negro",
-      "4 Logo banco (naranja) PAUSA capa 10 (2.0 mm) -> blanco",
-      "5 Marco tarjeta (gris claro) PAUSA capa 10 (2.0 mm) -> negro",
-      "6 Ficha QR (blanco) PAUSA capa 10 (2.0 mm) -> negro",
-      "7 Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro"
+      "1 Base + Soportes (blanco)",
+      "2 Logo banco (naranja)",
+      "3 Panel + Ficha QR + Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro",
+      "4 Marco tarjeta (gris claro) PAUSA capa 10 (2.0 mm) -> negro"
     ]
   },
   {
-    "archivo": "1_base__BLANCO.3mf",
+    "archivo": "1_base_soportes__BLANCO.3mf",
     "firma": [
       "blanco",
       null
     ],
     "piezas": [
-      "Base"
-    ],
-    "estimacion": {
-      "estandar_ender3": {
-        "tiempo": "2h 15m 27s",
-        "gramos": 28.79,
-        "metros": 9.65227,
-        "z_cambio": null,
-        "z_max": 8.0,
-        "segundos": 8127
-      },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "53m 51s",
-        "gramos": 28.79,
-        "metros": 9.65227,
-        "z_cambio": null,
-        "z_max": 8.0,
-        "segundos": 3231
-      }
-    }
-  },
-  {
-    "archivo": "2_soportes__NEGRO.3mf",
-    "firma": [
-      "negro",
-      null
-    ],
-    "piezas": [
+      "Base",
       "Soporte lateral 1",
       "Soporte lateral 2"
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "32m 26s",
-        "gramos": 6.01,
-        "metros": 2.01377,
+        "tiempo": "2h 47m 41s",
+        "gramos": 34.79,
+        "metros": 11.66543,
         "z_cambio": null,
-        "z_max": 3.0,
-        "segundos": 1946
+        "z_max": 8.0,
+        "segundos": 10061
       },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "12m 43s",
-        "gramos": 6.01,
-        "metros": 2.01377,
+      "rapido_sparkx-i7": {
+        "tiempo": "1h 6m 26s",
+        "gramos": 34.79,
+        "metros": 11.66543,
         "z_cambio": null,
-        "z_max": 3.0,
-        "segundos": 763
+        "z_max": 8.0,
+        "segundos": 3986
       }
     }
   },
   {
-    "archivo": "3_panel__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf",
-    "firma": [
-      "blanco",
-      "negro"
-    ],
-    "piezas": [
-      "Panel"
-    ],
-    "estimacion": {
-      "estandar_ender3": {
-        "tiempo": "3h 50m 26s",
-        "gramos": 50.47,
-        "metros": 16.921490000000002,
-        "z_cambio": 2.0,
-        "z_max": 2.6,
-        "segundos": 13826
-      },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "1h 29m 15s",
-        "gramos": 50.47,
-        "metros": 16.921470000000003,
-        "z_cambio": 2.0,
-        "z_max": 2.6,
-        "segundos": 5355
-      }
-    }
-  },
-  {
-    "archivo": "4_logo-banco__NARANJA__PAUSA-capa10-2.0mm__BLANCO.3mf",
+    "archivo": "2_logo-banco__NARANJA.3mf",
     "firma": [
       "naranja",
-      "blanco"
+      null
     ],
     "piezas": [
       "Logo banco"
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "16m 21s",
-        "gramos": 3.12,
-        "metros": 1.0477100000000001,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 981
+        "tiempo": "15m 49s",
+        "gramos": 2.7,
+        "metros": 0.9064099999999999,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 949
       },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "6m 33s",
-        "gramos": 3.12,
-        "metros": 1.0477100000000001,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 393
+      "rapido_sparkx-i7": {
+        "tiempo": "6m 36s",
+        "gramos": 2.7,
+        "metros": 0.9064099999999999,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 396
       }
     }
   },
   {
-    "archivo": "5_marco-tarjeta__GRIS-CLARO__PAUSA-capa10-2.0mm__NEGRO.3mf",
+    "archivo": "3_panel_ficha-qr_ficha-nfc__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf",
+    "firma": [
+      "blanco",
+      "negro"
+    ],
+    "piezas": [
+      "Panel",
+      "Ficha QR",
+      "Ficha NFC"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "4h 36m 45s",
+        "gramos": 59.06,
+        "metros": 19.80227,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 16605
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1h 47m 55s",
+        "gramos": 59.06,
+        "metros": 19.80268,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 6475
+      }
+    }
+  },
+  {
+    "archivo": "4_marco-tarjeta__GRIS-CLARO__PAUSA-capa10-2.0mm__NEGRO.3mf",
     "firma": [
       "gris claro",
       "negro"
@@ -135,76 +107,20 @@
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "46m 9s",
+        "tiempo": "46m 12s",
         "gramos": 8.56,
-        "metros": 2.8695,
+        "metros": 2.86952,
         "z_cambio": 2.0,
         "z_max": 2.4,
-        "segundos": 2769
+        "segundos": 2772
       },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "18m 13s",
+      "rapido_sparkx-i7": {
+        "tiempo": "18m 14s",
         "gramos": 8.56,
-        "metros": 2.8695,
+        "metros": 2.86952,
         "z_cambio": 2.0,
         "z_max": 2.4,
-        "segundos": 1093
-      }
-    }
-  },
-  {
-    "archivo": "6_ficha-qr__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf",
-    "firma": [
-      "blanco",
-      "negro"
-    ],
-    "piezas": [
-      "Ficha QR"
-    ],
-    "estimacion": {
-      "estandar_ender3": {
-        "tiempo": "30m 22s",
-        "gramos": 5.27,
-        "metros": 1.76692,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 1822
-      },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "12m 28s",
-        "gramos": 5.27,
-        "metros": 1.76692,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 748
-      }
-    }
-  },
-  {
-    "archivo": "7_ficha-nfc__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf",
-    "firma": [
-      "blanco",
-      "negro"
-    ],
-    "piezas": [
-      "Ficha NFC"
-    ],
-    "estimacion": {
-      "estandar_ender3": {
-        "tiempo": "15m 58s",
-        "gramos": 3.32,
-        "metros": 1.11426,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 958
-      },
-      "rapido_k1-ender3v3-bambu": {
-        "tiempo": "6m 15s",
-        "gramos": 3.32,
-        "metros": 1.11426,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 375
+        "segundos": 1094
       }
     }
   },

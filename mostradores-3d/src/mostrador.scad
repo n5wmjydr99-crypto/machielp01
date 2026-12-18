@@ -181,19 +181,22 @@ module panel_pernos() {
 module panel_det() { panel_txt(); panel_pernos(); }
 
 // =====================================================================
-//  LOGO DEL BANCO (naranja) -> letras en blanco
+//  LOGO DEL BANCO: UN SOLO COLOR (naranja) con las letras CALADAS.
+//  Se pega sobre el panel blanco y las letras se ven en blanco.
+//  logo_huecos2d() lo genera build.py a partir de logo_letras2d(): son las
+//  mismas letras con un puentecito en cada "ojo" cerrado (a, o, e...) para
+//  que el centro no se caiga.
 // =====================================================================
+module logo_letras2d() {
+    translate([LOGO_S / 2, LOGO_S / 2])
+        resize([LOGO_S * 0.74, 0], auto = true)
+            text(LOGO_TXT, size = 10, font = F_TITULO, halign = "center", valign = "center", $fn = 64);
+}
 module tile_body() {
     difference() {
-        linear_extrude(PLACA_T) rrect(LOGO_S, LOGO_S, LOGO_R);
+        linear_extrude(PLACA_T) difference() { rrect(LOGO_S, LOGO_S, LOGO_R); logo_huecos2d(); }
         for (h = TILE_HOLES) translate([h[0], h[1], -0.01]) cylinder(d = HOLE_D, h = HOLE_H + 0.01, $fn = 24);
     }
-}
-module tile_det() {
-    translate([0, 0, PLACA_T - 0.01]) linear_extrude(DET + 0.01)
-        translate([LOGO_S / 2, LOGO_S / 2])
-            resize([LOGO_S * 0.74, 0], auto = true)
-                text(LOGO_TXT, size = 10, font = F_TITULO, halign = "center", valign = "center", $fn = TXT_FN);
 }
 
 // =====================================================================
@@ -295,7 +298,7 @@ module sobre_panel(u, v) { multmatrix([[1, 0, 0, u], [0, 0, -1, PANEL_Y], [0, 1,
 module assembly() {
     color(COL_BASE) base();
     en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
-    sobre_panel(LOGO_U, LOGO_V)  { color(COL_LOGO) tile_body();  color(COL_LOGO_TXT) tile_det(); }
+    sobre_panel(LOGO_U, LOGO_V)  color(COL_LOGO) tile_body();
     sobre_panel(CARD_U, CARD_V0) { color(COL_MARCO) frame_body(); color(COL_TEXTO) frame_det(); }
     for (x = G_X)
         multmatrix([[0, 0, 1, x], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
@@ -307,7 +310,7 @@ module assembly() {
 module despiece() {
     color(COL_BASE) base();
     translate([0, 0, 45]) en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
-    translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V)  { color(COL_LOGO) tile_body();  color(COL_LOGO_TXT) tile_det(); }
+    translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V)  color(COL_LOGO) tile_body();
     translate([0, -40, 45]) sobre_panel(CARD_U, CARD_V0) { color(COL_MARCO) frame_body(); color(COL_TEXTO) frame_det(); }
     for (i = [0, 1])
         translate([i == 0 ? -30 : 30, -25, 22])
@@ -325,7 +328,7 @@ else if (part == "panel_body") panel_body();
 else if (part == "panel_txt")  panel_txt();
 else if (part == "panel_pernos") panel_pernos();
 else if (part == "tile_body")  tile_body();
-else if (part == "tile_det")   tile_det();
+else if (part == "logo_letras2d") logo_letras2d();
 else if (part == "frame_body") frame_body();
 else if (part == "frame_det")  frame_det();
 else if (part == "gusset")     gusset();
@@ -335,7 +338,7 @@ else if (part == "nfc_body")   nfc_body();
 else if (part == "nfc_det")    nfc_det();
 else if (part == "qr_vista")   { color("white") qr_body(); color("black") qr_det(); }
 else if (part == "panel_vista") { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det();
-                                  translate([LOGO_U, LOGO_V, PLACA_T]) { color(COL_LOGO) tile_body(); color(COL_LOGO_TXT) tile_det(); }
+                                  translate([LOGO_U, LOGO_V, PLACA_T]) color(COL_LOGO) tile_body();
                                   translate([CARD_U, CARD_V0, PLACA_T]) { color(COL_MARCO) frame_body(); color(COL_TEXTO) frame_det(); } }
 else if (part == "despiece")    despiece();
 else                            assembly();
