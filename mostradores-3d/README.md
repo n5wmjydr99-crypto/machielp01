@@ -8,21 +8,23 @@ del bloc de notas:
 * **Soportes laterales curvos**, como en la vista de costado del boceto
 
 Cada pieza se imprime en su color y después se encastra. Cada diseño sale en **un solo archivo 3MF
-con 4 camas (placas)**, preparado para la **Creality SparkX i7 (cama de 260 × 260 mm)**:
+con 3 camas (placas)**, preparado para la **Creality SparkX i7 (cama de 260 × 260 mm)**:
 
 * **Mismo color = misma cama.** Las piezas de un solo color se imprimen juntas (base + soportes en
   blanco; el logo naranja aparte).
 * **Las piezas de 2 colores van juntas en otra cama, con una sola pausa**: panel + ficha QR + ficha
-  NFC empiezan en blanco y en la capa 10 se cambia a negro.
+  NFC empiezan en blanco y en la capa 10 se cambia a negro. Es **la única pausa de todo el diseño**.
+* La **tarjeta de datos (CANELL S.R.L., cuenta, RUC...)** va impresa directo en el panel, en blanco y
+  negro: no hay marco aparte.
 * El **logo de Itaú es de un solo color**: una placa naranja con las letras **caladas** (agujeros
   con la forma de "itaú"). Se pega sobre el panel blanco y las letras se ven en blanco.
 
 El nombre de cada cama dice las piezas, el color inicial, la capa de la pausa y el color al que
-cambiar. Como respaldo, las mismas 4 camas también están como archivos sueltos en `camas_separadas/`.
+cambiar. Como respaldo, las mismas 3 camas también están como archivos sueltos en `camas_separadas/`.
 
 | Diseño | Carpeta | Estado |
 |---|---|---|
-| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__4_camas.3mf` | listo |
+| 1 · Tienda Yankee · Itaú · CANELL S.R.L. | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__3_camas.3mf` | listo |
 | 2 | — | falta que me pases los datos |
 | 3 | — | falta que me pases los datos |
 | 4 | — | falta que me pases los datos |
@@ -31,39 +33,36 @@ cambiar. Como respaldo, las mismas 4 camas también están como archivos sueltos
 
 ---
 
-## 1. Camas del diseño 1 (≈105 g de PLA en total)
+## 1. Camas del diseño 1 (≈97 g de PLA en total)
 
 | Cama | Piezas | Empezar con | Pausa |
 |---|---|---|---|
 | 1 | Base + 2 soportes laterales | blanco | — |
 | 2 | Logo Itaú (calado) | naranja | — |
-| 3 | Panel + ficha QR + ficha NFC | blanco | capa 10 (2,0 mm) → **negro** |
-| 4 | Marco de la tarjeta de datos | gris claro | capa 10 (2,0 mm) → **negro** |
+| 3 | Panel (con la tarjeta de datos) + ficha QR + ficha NFC | blanco | capa 10 (2,0 mm) → **negro** |
 
-![Las 4 camas](salida/cuenta1_tienda_yankee_itau/vistas/camas.png)
+![Las 3 camas](salida/cuenta1_tienda_yankee_itau/vistas/camas.png)
 
-**Tiempo total del diseño** (las 4 camas, calculado con un slicer real):
-**≈ 3 h 20 min** en la SparkX i7 (perfil rápido, PLA) ·
-**≈ 8 h 30 min** en una impresora lenta (Ender‑3 clásica a 50 mm/s), como referencia. A eso sumale
-el calentado de cada cama y los 2 cambios de filamento (unos 3 min cada uno): sigue muy por debajo
-de las 10 h. El detalle por cama está en el [LEEME del diseño](salida/cuenta1_tienda_yankee_itau/LEEME.md).
+**Tiempo total del diseño** (las 3 camas, calculado con un slicer real):
+**≈ 3 h** en la SparkX i7 (perfil rápido, PLA) ·
+**≈ 7 h 45 min** en una impresora lenta (Ender‑3 clásica a 50 mm/s), como referencia. A eso sumale
+el calentado de cada cama y el único cambio de filamento (unos 3 min): sigue muy por debajo de las
+10 h. El detalle por cama está en el [LEEME del diseño](salida/cuenta1_tienda_yankee_itau/LEEME.md).
 
 * Los **soportes** salen en **blanco** para que compartan la cama con la base. Si los querés en
   negro, cambiá `"soporte"` a `"negro"` en `disenos/cuenta1.json`: pasan a tener su propia cama.
-* El **marco** gris no entra en la cama del panel (130 + 112 mm de ancho no caben en 260 con
-  margen), por eso va en su propia cama con la misma pausa.
 
 ### ¿Por qué hay "cambio de filamento" si las piezas van separadas?
 
-Los colores grandes son piezas separadas (base, panel, soportes, logo, marco, fichas). Pero las
+Los colores grandes son piezas separadas (base, panel, soportes, logo, fichas). Pero las
 letras, los números y el QR no se pueden imprimir sueltos: serían más de 60 piecitas, y un QR no se
 puede armar por partes. Por eso esas piezas se imprimen en su color y **solo las últimas 3 capas
-(0,6 mm de relieve)** salen en el segundo color, con un único cambio de filamento por cama. El video
+(0,6 mm de relieve)** salen en el segundo color, con un único cambio de filamento. El video
 hace lo mismo con los íconos de las fichas.
 
-Todos los cambios van **a la misma altura: la capa que empieza en 2,0 mm (capa 10 con capas de
-0,2 mm)**. Las placas miden 1,8 mm y el relieve va de 1,8 a 2,4 mm (los pernitos de encastre del panel, que
-quedan tapados por el logo y el marco, llegan a 2,6 mm).
+Las 3 piezas cambian **a la misma altura: la capa que empieza en 2,0 mm (capa 10 con capas de
+0,2 mm)**, así que con **una sola pausa** salen todas. Las placas miden 1,8 mm y el relieve va de
+1,8 a 2,4 mm (los 2 pernitos de encastre del logo, que quedan tapados por él, llegan a 2,6 mm).
 
 El logo de Itaú no necesita cambio: las letras atraviesan la placa naranja. El ojo de la "a" queda
 sostenido por un **puentecito de 1,2 mm** abajo (como en las letras de plantilla), para que no se
@@ -87,9 +86,9 @@ caiga.
 
 ### Pausa para el cambio de filamento
 
-**Creality Print** (camas 3 y 4):
+**Creality Print** (solo la cama 3):
 
-1. Abrí el 3MF del diseño eligiendo **"Abrir como proyecto"**. Vas a ver las 4 camas. Elegí la
+1. Abrí el 3MF del diseño eligiendo **"Abrir como proyecto"**. Vas a ver las 3 camas. Elegí la
    **SparkX i7**, PLA y capa de **0,2 mm**, seleccioná una cama y laminala (o "Laminar todo").
 2. En la barra de capas de la derecha subí hasta la **capa 10**, la que muestra **2,00 mm**.
    Es la primera capa de las letras, el QR o el ícono.
@@ -124,8 +123,8 @@ G-code → Filament Change* en la capa 10.
 2. **Panel → base**: meté las 3 lengüetas de abajo del panel en las 3 ranuras traseras de la base.
 3. **Soportes**: cada soporte tiene una lengüeta abajo, que va a la ranura de la base, y otra
    atrás, que pasa por la ranura del panel. Van uno a cada lado, con la curva hacia adelante.
-4. **Logo y marco**: tienen agujeritos debajo que calzan en los pernos del panel, así quedan
-   derechos solos. Pegalos con unas gotas de cianoacrilato o con cinta doble faz fina. En el logo
+4. **Logo**: tiene 2 agujeritos debajo que calzan en los pernos del panel, así queda
+   derecho solo. Pegalos con unas gotas de cianoacrilato o con cinta doble faz fina. En el logo
    calado, poné el pegamento en la parte naranja (no en las letras) para que no se vea por los
    agujeros; el panel blanco de abajo es el que forma las letras.
 5. **Fichas**: la ficha QR va en el alojamiento grande y la NFC en el chico. Si quedan flojas,

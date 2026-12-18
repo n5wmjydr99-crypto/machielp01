@@ -13,7 +13,6 @@ COL_BASE = "#F4F4F2";
 COL_PANEL = "#F4F4F2";
 COL_TEXTO = "#1B1B1B";
 COL_LOGO = "#EC7000";
-COL_MARCO = "#C9CDD2";
 COL_SOPORTE = "#F4F4F2";
 COL_FICHA = "#F4F4F2";
 // QR: https://itacannelyankee1.netlify.app  (versión 3, corrección M)

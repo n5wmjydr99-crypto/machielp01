@@ -65,7 +65,7 @@ LOGO_R   = 8;
 LOGO_U   = W - PAD - LOGO_S;
 LOGO_V   = HP - PAD - LOGO_S;
 
-// tarjeta de datos (marco gris + ventana que deja ver el panel)
+// tarjeta de datos: impresa directo en el panel (borde, título y campos en negro)
 CARD_U   = PAD;
 CARD_W   = W - 2 * PAD;
 CARD_V0  = 34;
@@ -74,6 +74,7 @@ CARD_H   = CARD_V1 - CARD_V0;
 CARD_R   = 6;
 CARD_RING = 6;
 CARD_HEAD = 24;
+CARD_LINE = 1.2;               // grosor del borde negro de la tarjeta
 WIN_U    = CARD_U + CARD_RING;
 WIN_W    = CARD_W - 2 * CARD_RING;
 WIN_V0   = CARD_V0 + CARD_RING;
@@ -83,7 +84,6 @@ WIN_V1   = CARD_V1 - CARD_HEAD;
 STUD_D   = 2.6;  STUD_H = 0.8;
 HOLE_D   = 3.1;  HOLE_H = 1.0;
 TILE_HOLES  = [[6, 6], [LOGO_S - 6, LOGO_S - 6]];
-FRAME_HOLES = [[3, 12], [CARD_W - 3, 12], [7, CARD_H - 12], [CARD_W - 7, CARD_H - 12]];
 
 // ---------------- utilidades ----------------------------------------
 module rrect(w, h, r) { offset(r = r) offset(delta = -r) square([w, h]); }
@@ -161,9 +161,22 @@ module indicaciones2d() {
     flecha2d(NFC_X);
 }
 
+// tarjeta de datos (CANELL...): borde, título, subtítulo y línea bajo el título
+module tarjeta2d() {
+    translate([CARD_U, CARD_V0]) {
+        difference() { rrect(CARD_W, CARD_H, CARD_R); offset(r = -CARD_LINE) rrect(CARD_W, CARD_H, CARD_R); }
+        translate([CARD_W / 2, CARD_H - 5 - 6.5])
+            txt(CARD_TITLE, fsize(CARD_TITLE, 6.5, CARD_W - 12), F_BLACK, "center");
+        translate([CARD_W / 2, CARD_H - 5 - 6.5 - 3.6 - 3.2])
+            txt(CARD_SUB, fsize(CARD_SUB, 3.2, CARD_W - 12), F_XBOLD, "center");
+        translate([CARD_RING, CARD_H - CARD_HEAD + 1.2]) square([WIN_W, 1.0]);
+    }
+}
+
 module panel_det2d() {
     difference() { panel_vis2d(); offset(delta = -RIM) panel_vis2d(); }   // borde
     tienda2d();
+    tarjeta2d();
     campos2d();
     if (HINTS) indicaciones2d();
 }
@@ -172,10 +185,9 @@ module panel_body() { linear_extrude(PLACA_T) panel_body2d(); }
 
 module panel_txt() { translate([0, 0, PLACA_T - 0.01]) linear_extrude(DET + 0.01) panel_det2d(); }
 
-// pernos que ubican el logo y el marco (quedan tapados por esas piezas)
+// pernos que ubican el logo (quedan tapados por el logo)
 module panel_pernos() {
     for (h = TILE_HOLES)  translate([LOGO_U + h[0], LOGO_V + h[1], PLACA_T - 0.01]) cylinder(d = STUD_D, h = STUD_H + 0.01, $fn = 24);
-    for (h = FRAME_HOLES) translate([CARD_U + h[0], CARD_V0 + h[1], PLACA_T - 0.01]) cylinder(d = STUD_D, h = STUD_H + 0.01, $fn = 24);
 }
 
 module panel_det() { panel_txt(); panel_pernos(); }
@@ -200,28 +212,7 @@ module tile_body() {
 }
 
 // =====================================================================
-//  MARCO DE LA TARJETA (gris claro) -> título en negro
-// =====================================================================
-module frame_body() {
-    difference() {
-        linear_extrude(PLACA_T) difference() {
-            rrect(CARD_W, CARD_H, CARD_R);
-            translate([CARD_RING, CARD_RING]) rrect(WIN_W, WIN_V1 - WIN_V0, 3);
-        }
-        for (h = FRAME_HOLES) translate([h[0], h[1], -0.01]) cylinder(d = HOLE_D, h = HOLE_H + 0.01, $fn = 24);
-    }
-}
-module frame_det() {
-    translate([0, 0, PLACA_T - 0.01]) linear_extrude(DET + 0.01) {
-        translate([CARD_W / 2, CARD_H - 5 - 6.5])
-            txt(CARD_TITLE, fsize(CARD_TITLE, 6.5, CARD_W - 12), F_BLACK, "center");
-        translate([CARD_W / 2, CARD_H - 5 - 6.5 - 3.6 - 3.2])
-            txt(CARD_SUB, fsize(CARD_SUB, 3.2, CARD_W - 12), F_XBOLD, "center");
-    }
-}
-
-// =====================================================================
-//  SOPORTES LATERALES (negro) - iguales, se imprimen 2
+//  SOPORTES LATERALES - iguales, se imprimen 2
 // =====================================================================
 module gusset2d() {
     union() {
@@ -299,7 +290,6 @@ module assembly() {
     color(COL_BASE) base();
     en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
     sobre_panel(LOGO_U, LOGO_V)  color(COL_LOGO) tile_body();
-    sobre_panel(CARD_U, CARD_V0) { color(COL_MARCO) frame_body(); color(COL_TEXTO) frame_det(); }
     for (x = G_X)
         multmatrix([[0, 0, 1, x], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
     translate([QR_X,  FICHA_Y, BASE_H - POCKET]) { color(COL_FICHA) qr_body();  color(COL_TEXTO) qr_det(); }
@@ -311,7 +301,6 @@ module despiece() {
     color(COL_BASE) base();
     translate([0, 0, 45]) en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
     translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V)  color(COL_LOGO) tile_body();
-    translate([0, -40, 45]) sobre_panel(CARD_U, CARD_V0) { color(COL_MARCO) frame_body(); color(COL_TEXTO) frame_det(); }
     for (i = [0, 1])
         translate([i == 0 ? -30 : 30, -25, 22])
             multmatrix([[0, 0, 1, G_X[i]], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
@@ -329,8 +318,6 @@ else if (part == "panel_txt")  panel_txt();
 else if (part == "panel_pernos") panel_pernos();
 else if (part == "tile_body")  tile_body();
 else if (part == "logo_letras2d") logo_letras2d();
-else if (part == "frame_body") frame_body();
-else if (part == "frame_det")  frame_det();
 else if (part == "gusset")     gusset();
 else if (part == "qr_body")    qr_body();
 else if (part == "qr_det")     qr_det();
@@ -338,7 +325,6 @@ else if (part == "nfc_body")   nfc_body();
 else if (part == "nfc_det")    nfc_det();
 else if (part == "qr_vista")   { color("white") qr_body(); color("black") qr_det(); }
 else if (part == "panel_vista") { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det();
-                                  translate([LOGO_U, LOGO_V, PLACA_T]) color(COL_LOGO) tile_body();
-                                  translate([CARD_U, CARD_V0, PLACA_T]) { color(COL_MARCO) frame_body(); color(COL_TEXTO) frame_det(); } }
+                                  translate([LOGO_U, LOGO_V, PLACA_T]) color(COL_LOGO) tile_body(); }
 else if (part == "despiece")    despiece();
 else                            assembly();

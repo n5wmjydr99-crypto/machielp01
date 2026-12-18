@@ -60,8 +60,6 @@ PIEZAS = [
     ("Soporte lateral 1", [("Soporte", ["gusset"], "soporte")]),
     ("Soporte lateral 2", [("Soporte", ["gusset"], "soporte")]),
     ("Logo banco", [("Logo calado", ["tile_body"], "logo")]),
-    ("Marco tarjeta", [("Marco", ["frame_body"], "marco"),
-                       ("Titulo tarjeta", ["frame_det"], "texto")]),
     ("Ficha QR", [("Ficha QR", ["qr_body"], "ficha"),
                   ("Codigo QR", ["qr_det"], "texto")]),
     ("Ficha NFC", [("Ficha NFC", ["nfc_body"], "ficha"),
@@ -71,7 +69,7 @@ PIEZAS = [
 
 # nombre corto de cada pieza (para el nombre del archivo)
 SLUG = {"Base": "base", "Panel": "panel", "Soporte lateral 1": "soportes", "Soporte lateral 2": "soportes",
-        "Logo banco": "logo-banco", "Marco tarjeta": "marco-tarjeta", "Ficha QR": "ficha-qr",
+        "Logo banco": "logo-banco", "Ficha QR": "ficha-qr",
         "Ficha NFC": "ficha-nfc"}
 ORDEN = [n for n, _ in PIEZAS]
 
@@ -130,7 +128,7 @@ def escribir_config(cfg, destino):
         f"HINT_NFC = {scad_str(cfg.get('indicacion_nfc', 'ACERCÁ TU CELULAR'))};",
     ]
     for var, clave in [("COL_BASE", "base"), ("COL_PANEL", "panel"), ("COL_TEXTO", "texto"),
-                       ("COL_LOGO", "logo"), ("COL_MARCO", "marco"),
+                       ("COL_LOGO", "logo"),
                        ("COL_SOPORTE", "soporte"), ("COL_FICHA", "ficha")]:
         L.append(f'{var} = "{hexcol(cfg, clave)}";')
     L.append(f"// QR: {cfg['qr_contenido']}  (versión {qr.version}, corrección {qr.error})")

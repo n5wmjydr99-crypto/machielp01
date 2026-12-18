@@ -1,11 +1,10 @@
 [
   {
-    "archivo_unico": "cuenta1_tienda_yankee_itau__4_camas.3mf",
+    "archivo_unico": "cuenta1_tienda_yankee_itau__3_camas.3mf",
     "camas": [
       "1 Base + Soportes (blanco)",
       "2 Logo banco (naranja)",
-      "3 Panel + Ficha QR + Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro",
-      "4 Marco tarjeta (gris claro) PAUSA capa 10 (2.0 mm) -> negro"
+      "3 Panel + Ficha QR + Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro"
     ]
   },
   {
@@ -21,20 +20,20 @@
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "2h 47m 41s",
+        "tiempo": "2h 47m 35s",
         "gramos": 34.79,
         "metros": 11.66543,
         "z_cambio": null,
         "z_max": 8.0,
-        "segundos": 10061
+        "segundos": 10055
       },
       "rapido_sparkx-i7": {
-        "tiempo": "1h 6m 26s",
+        "tiempo": "1h 6m 25s",
         "gramos": 34.79,
         "metros": 11.66543,
         "z_cambio": null,
         "z_max": 8.0,
-        "segundos": 3986
+        "segundos": 3985
       }
     }
   },
@@ -79,48 +78,20 @@
     ],
     "estimacion": {
       "estandar_ender3": {
-        "tiempo": "4h 36m 45s",
-        "gramos": 59.06,
-        "metros": 19.80227,
+        "tiempo": "4h 41m 23s",
+        "gramos": 59.7,
+        "metros": 20.017049999999998,
         "z_cambio": 2.0,
         "z_max": 2.6,
-        "segundos": 16605
+        "segundos": 16883
       },
       "rapido_sparkx-i7": {
-        "tiempo": "1h 47m 55s",
-        "gramos": 59.06,
-        "metros": 19.80268,
+        "tiempo": "1h 49m 41s",
+        "gramos": 59.7,
+        "metros": 20.017049999999998,
         "z_cambio": 2.0,
         "z_max": 2.6,
-        "segundos": 6475
-      }
-    }
-  },
-  {
-    "archivo": "4_marco-tarjeta__GRIS-CLARO__PAUSA-capa10-2.0mm__NEGRO.3mf",
-    "firma": [
-      "gris claro",
-      "negro"
-    ],
-    "piezas": [
-      "Marco tarjeta"
-    ],
-    "estimacion": {
-      "estandar_ender3": {
-        "tiempo": "46m 12s",
-        "gramos": 8.56,
-        "metros": 2.86952,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 2772
-      },
-      "rapido_sparkx-i7": {
-        "tiempo": "18m 14s",
-        "gramos": 8.56,
-        "metros": 2.86952,
-        "z_cambio": 2.0,
-        "z_max": 2.4,
-        "segundos": 1094
+        "segundos": 6581
       }
     }
   },
