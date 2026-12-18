@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------
 //  No abras este archivo directo: lo incluye el config.scad que genera
 //  tools/build.py a partir de disenos/<cuenta>.json, que define:
-//    part, TIENDA_L1, TIENDA_L2, LOGO_TIPO, LOGO_TXT, CARD_TITLE, CARD_SUB,
+//    part, TIENDA_L1, TIENDA_L2, LOGO_TIPO, LOGO_TXT, CARD_TITLE, CARD_SUB, CARD_SUB2,
 //    CAMPOS, HINTS, HINT_QR, HINT_NFC, QR, COL_*
 //
 //  Unidades: mm.  Ejes del conjunto armado:
@@ -75,6 +75,22 @@ CONT_PASO   = 0.114;           // distancia entre rayas (3 rayas: -1, 0, +1)
 CONT_TRI    = [[0, 0.339], [-0.257, -0.218], [0.257, -0.218]];   // triángulo verde lima
 CONT_PUENTE = 1.5;             // mm: puentes azules arriba y abajo del aro que sostienen el centro
 
+// Interfisa: símbolo naranja + "INTERFISA / BANCO" azul, dos piezas que encastran
+// en huecos del panel (LOGO_HUECO de profundidad). Medido del logo; unidad = semieje mayor.
+IF_SW      = 24;               // ancho del símbolo (óvalo)
+IF_TW      = 38;               // ancho de "INTERFISA"
+IF_TH      = 4.95;             // alto de mayúscula que resulta con ese ancho (Inter Black, spacing 1.15)
+IF_BC      = 3.0;              // alto de mayúscula de "BANCO" (más chico no se imprime bien)
+IF_GAP1    = 2.6;              // símbolo -> INTERFISA
+IF_GAP2    = 2.0;              // INTERFISA -> BANCO
+IF_B       = 0.622;            // semieje menor del óvalo
+IF_AI      = 0.568;  IF_BI = 0.508;   // agujero interior
+IF_BARRA   = 0.135;            // media barra vertical
+IF_RAYA    = 0.108;            // ancho de los cortes blancos
+IF_H       = IF_SW * IF_B + IF_GAP1 + IF_TH + IF_GAP2 + IF_BC;
+IF_Y0      = (LOGO_S - IF_H) / 2;     // línea base de BANCO dentro de la zona del logo
+LOGO_HUECO = 0.6;              // profundidad de los huecos del panel donde calzan las piezas
+
 // tarjeta de datos: impresa directo en el panel (borde, título y campos en negro)
 CARD_U   = PAD;
 CARD_W   = W - 2 * PAD;
@@ -83,7 +99,7 @@ CARD_V1  = 135;
 CARD_H   = CARD_V1 - CARD_V0;
 CARD_R   = 6;
 CARD_RING = 6;
-CARD_HEAD = 24;
+CARD_HEAD = (CARD_SUB2 == "") ? 24 : 28.5;   // más alto si el subtítulo va en 2 renglones
 CARD_LINE = 1.2;               // grosor del borde negro de la tarjeta
 WIN_U    = CARD_U + CARD_RING;
 WIN_W    = CARD_W - 2 * CARD_RING;
@@ -179,6 +195,9 @@ module tarjeta2d() {
             txt(CARD_TITLE, fsize(CARD_TITLE, 6.5, CARD_W - 12), F_BLACK, "center");
         translate([CARD_W / 2, CARD_H - 5 - 6.5 - 3.6 - 3.2])
             txt(CARD_SUB, fsize(CARD_SUB, 3.2, CARD_W - 12), F_XBOLD, "center");
+        if (CARD_SUB2 != "")
+            translate([CARD_W / 2, CARD_H - 5 - 6.5 - 3.6 - 3.2 - 4.7])
+                txt(CARD_SUB2, fsize(CARD_SUB2, 3.2, CARD_W - 12), F_XBOLD, "center");
         translate([CARD_RING, CARD_H - CARD_HEAD + 1.2]) square([WIN_W, 1.0]);
     }
 }
@@ -191,13 +210,19 @@ module panel_det2d() {
     if (HINTS) indicaciones2d();
 }
 
-module panel_body() { linear_extrude(PLACA_T) panel_body2d(); }
+module panel_body() {
+    difference() {
+        linear_extrude(PLACA_T) panel_body2d();
+        if (LOGO_TIPO == "interfisa")
+            translate([LOGO_U, LOGO_V, PLACA_T - LOGO_HUECO]) linear_extrude(LOGO_HUECO + 1) if_huecos_panel2d();
+    }
+}
 
 module panel_txt() { translate([0, 0, PLACA_T - 0.01]) linear_extrude(DET + 0.01) panel_det2d(); }
 
-// pernos que ubican el logo (quedan tapados por el logo)
+// pernos que ubican el logo (quedan tapados por el logo). Interfisa usa huecos.
 module panel_pernos() {
-    for (h = TILE_HOLES)  translate([LOGO_U + h[0], LOGO_V + h[1], PLACA_T - 0.01]) cylinder(d = STUD_D, h = STUD_H + 0.01, $fn = 24);
+    if (LOGO_TIPO != "interfisa") for (h = TILE_HOLES)  translate([LOGO_U + h[0], LOGO_V + h[1], PLACA_T - 0.01]) cylinder(d = STUD_D, h = STUD_H + 0.01, $fn = 24);
 }
 
 module panel_det() { panel_txt(); panel_pernos(); }
@@ -238,11 +263,67 @@ module continental_huecos2d() {
 
 module tile_huecos2d() { if (LOGO_TIPO == "continental") continental_huecos2d(); else logo_huecos2d(); }
 
-module tile_body() {
+// ---- Interfisa (coordenadas de la zona del logo, 0..LOGO_S)
+module if_simbolo_u() {           // símbolo en unidades (semieje mayor = 1), centrado en 0,0
+    g = IF_RAYA; c = IF_BARRA;
     difference() {
-        linear_extrude(PLACA_T) difference() { rrect(LOGO_S, LOGO_S, LOGO_RR); tile_huecos2d(); }
-        for (h = TILE_HOLES) translate([h[0], h[1], -0.01]) cylinder(d = HOLE_D, h = HOLE_H + 0.01, $fn = 24);
+        intersection() {
+            scale([1, IF_B]) circle(1, $fn = 160);
+            union() {
+                difference() { scale([1, IF_B]) circle(1, $fn = 160); scale([IF_AI, IF_BI]) circle(1, $fn = 160); }
+                translate([-c, -1]) square([2 * c, 2]);                         // barra vertical
+                translate([-1, 0.081]) square([1 - (c + g), 0.108]);            // brazo del gancho izq.
+                translate([c + g, -0.189]) square([1 - (c + g), 0.108]);        // brazo del gancho der.
+            }
+        }
+        translate([-(c + g), 0.081]) square([g, 1]);        // corte vertical arriba-izq.
+        translate([-1.1, -0.027]) square([1.1 - c, g]);     // corte horizontal izq.
+        translate([c, -1]) square([g, 1 - 0.081]);          // corte vertical abajo-der.
+        translate([c, -0.081]) square([1.1, g]);            // corte horizontal der.
     }
+}
+module if_simbolo2d() {
+    translate([LOGO_S / 2, IF_Y0 + IF_BC + IF_GAP2 + IF_TH + IF_GAP1 + IF_SW * IF_B / 2])
+        scale(IF_SW / 2) if_simbolo_u();
+}
+module if_texto2d() {
+    translate([LOGO_S / 2, IF_Y0 + IF_BC + IF_GAP2])
+        resize([IF_TW, 0], auto = true)
+            text("INTERFISA", size = 10, font = F_BLACK, halign = "center", valign = "baseline", spacing = 1.15, $fn = 48);
+    translate([LOGO_S / 2, IF_Y0])
+        text("BANCO", size = IF_BC, font = F_BLACK, halign = "center", valign = "baseline", spacing = 1.25, $fn = 48);
+}
+// huecos del panel (un poco más grandes que las piezas)
+module if_huecos_panel2d() { offset(r = TOL) { if_simbolo2d(); if_texto2d(); } }
+
+// puentecitos ARRIBA de la pieza (las últimas 3 capas): unen las partes para
+// imprimir y ubicar todo de una vez; se cortan con un cúter después de pegar.
+// No tocan el panel, quedan en el aire. ($puentes = false para las vistas)
+module con_puentes(p2d) {
+    children();
+    if (is_undef($puentes) || $puentes)
+        translate([0, 0, PLACA_T - 0.6]) linear_extrude(0.6) {
+            if (p2d == "sim") logo_puentes_sim2d(); else logo_puentes_txt2d();
+        }
+}
+
+module tile_body() {
+    if (LOGO_TIPO == "interfisa")
+        con_puentes("sim") linear_extrude(PLACA_T) if_simbolo2d();
+    else
+        difference() {
+            linear_extrude(PLACA_T) difference() { rrect(LOGO_S, LOGO_S, LOGO_RR); tile_huecos2d(); }
+            for (h = TILE_HOLES) translate([h[0], h[1], -0.01]) cylinder(d = HOLE_D, h = HOLE_H + 0.01, $fn = 24);
+        }
+}
+// pieza aparte con el texto del banco (solo Interfisa)
+module txt_body() { con_puentes("txt") linear_extrude(PLACA_T) if_texto2d(); }
+
+// cómo se apoya el logo sobre el panel: hundido en sus huecos si es Interfisa
+module logo_en_panel() {
+    if (LOGO_TIPO == "interfisa")
+        translate([0, 0, -LOGO_HUECO]) { color(COL_LOGO) tile_body(); color(COL_LOGO_TXT) txt_body(); }
+    else { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
 }
 // 2º color del logo (solo si el logo lo tiene): arranca en la misma capa que todo (2,0 mm)
 module tile_det() {
@@ -328,7 +409,7 @@ module sobre_panel(u, v) { multmatrix([[1, 0, 0, u], [0, 0, -1, PANEL_Y], [0, 1,
 module assembly() {
     color(COL_BASE) base();
     en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
-    sobre_panel(LOGO_U, LOGO_V)  { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
+    sobre_panel(LOGO_U, LOGO_V) logo_en_panel($puentes = false);
     for (x = G_X)
         multmatrix([[0, 0, 1, x], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
     translate([QR_X,  FICHA_Y, BASE_H - POCKET]) { color(COL_FICHA) qr_body();  color(COL_TEXTO) qr_det(); }
@@ -339,7 +420,7 @@ module assembly() {
 module despiece() {
     color(COL_BASE) base();
     translate([0, 0, 45]) en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
-    translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V)  { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
+    translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V) logo_en_panel($puentes = false);
     for (i = [0, 1])
         translate([i == 0 ? -30 : 30, -25, 22])
             multmatrix([[0, 0, 1, G_X[i]], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
@@ -357,6 +438,9 @@ else if (part == "panel_txt")  panel_txt();
 else if (part == "panel_pernos") panel_pernos();
 else if (part == "tile_body")  tile_body();
 else if (part == "tile_det")   tile_det();
+else if (part == "txt_body")   txt_body();
+else if (part == "if_simbolo2d") if_simbolo2d();
+else if (part == "if_texto2d")   if_texto2d();
 else if (part == "logo_letras2d") logo_letras2d();
 else if (part == "gusset")     gusset();
 else if (part == "qr_body")    qr_body();
@@ -365,8 +449,8 @@ else if (part == "nfc_body")   nfc_body();
 else if (part == "nfc_det")    nfc_det();
 else if (part == "qr_vista")   { color("white") qr_body(); color("black") qr_det(); }
 else if (part == "logo_vista")  { color(COL_PANEL) translate([-4, -4, -1]) cube([LOGO_S + 8, LOGO_S + 8, 1]);
-                                  color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
+                                  logo_en_panel(); }
 else if (part == "panel_vista") { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det();
-                                  translate([LOGO_U, LOGO_V, PLACA_T]) { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); } }
+                                  translate([LOGO_U, LOGO_V, PLACA_T]) logo_en_panel($puentes = false); }
 else if (part == "despiece")    despiece();
 else                            assembly();

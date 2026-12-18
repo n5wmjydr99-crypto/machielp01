@@ -1,0 +1,42 @@
+{
+  "carpeta": "cuenta4_tienda_yankee_interfisa",
+  "impresora": "Creality SparkX i7",
+  "cama_mm": 260,
+  "tienda_linea1": "TiENDA",
+  "tienda_linea2": "YANKEE",
+  "logo_tipo": "interfisa",
+  "tarjeta_titulo": "CANELL SRL",
+  "tarjeta_subtitulo": "Cuenta en guaraníes (PYG)",
+  "tarjeta_subtitulo2": "Datos para transferencia bancaria",
+  "campos": [
+    [
+      "Número de cuenta",
+      "10303986"
+    ],
+    [
+      "RUC",
+      "80118681-1"
+    ],
+    [
+      "Titular",
+      "CANELL SRL"
+    ],
+    [
+      "Banco",
+      "Interfisa Banco"
+    ]
+  ],
+  "qr_contenido": "https://cannelinterfisayankee.netlify.app",
+  "indicaciones": true,
+  "indicacion_qr": "ESCANEÁ EL QR",
+  "indicacion_nfc": "ACERCÁ TU CELULAR",
+  "colores": {
+    "base": "blanco",
+    "panel": "blanco",
+    "texto": "negro",
+    "logo": "naranja",
+    "logo_texto": "azul",
+    "soporte": "blanco",
+    "ficha": "blanco"
+  }
+}

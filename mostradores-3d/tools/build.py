@@ -32,7 +32,7 @@ import numpy as np
 import segno
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely import set_precision
-from shapely.ops import unary_union
+from shapely.ops import nearest_points, unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src" / "mostrador.scad"
@@ -62,6 +62,7 @@ PIEZAS = [
     ("Soporte lateral 2", [("Soporte", ["gusset"], "soporte")]),
     ("Logo banco", [("Logo calado", ["tile_body"], "logo"),
                     ("Detalle logo", ["tile_det"], "logo_detalle")]),   # solo si hay color "logo_detalle"
+    ("Texto banco", [("Texto banco", ["txt_body"], "logo_texto")]),      # solo si hay color "logo_texto"
     ("Ficha QR", [("Ficha QR", ["qr_body"], "ficha"),
                   ("Codigo QR", ["qr_det"], "texto")]),
     ("Ficha NFC", [("Ficha NFC", ["nfc_body"], "ficha"),
@@ -71,14 +72,15 @@ PIEZAS = [
 
 # nombre corto de cada pieza (para el nombre del archivo)
 SLUG = {"Base": "base", "Panel": "panel", "Soporte lateral 1": "soportes", "Soporte lateral 2": "soportes",
-        "Logo banco": "logo-banco", "Ficha QR": "ficha-qr",
+        "Logo banco": "logo-banco", "Texto banco": "texto-banco", "Ficha QR": "ficha-qr",
         "Ficha NFC": "ficha-nfc"}
 ORDEN = [n for n, _ in PIEZAS]
 
 
 def piezas_def(cfg):
     """PIEZAS sin los volúmenes cuyo color no está en el diseño (p. ej. un logo de un solo color)."""
-    return [(n, [v for v in vols if v[2] in cfg["colores"]]) for n, vols in PIEZAS]
+    out = [(n, [v for v in vols if v[2] in cfg["colores"]]) for n, vols in PIEZAS]
+    return [(n, vols) for n, vols in out if vols]
 
 
 # ----------------------------------------------------------------- utilidades
@@ -130,6 +132,7 @@ def escribir_config(cfg, destino):
         f"LOGO_TXT = {scad_str(cfg.get('logo_banco_texto', ''))};",
         f"CARD_TITLE = {scad_str(cfg['tarjeta_titulo'])};",
         f"CARD_SUB = {scad_str(cfg['tarjeta_subtitulo'])};",
+        f"CARD_SUB2 = {scad_str(cfg.get('tarjeta_subtitulo2', ''))};",
         "CAMPOS = [" + ", ".join(f"[{scad_str(a)}, {scad_str(b)}]" for a, b in cfg["campos"]) + "];",
         f"HINTS = {'true' if cfg.get('indicaciones', True) else 'false'};",
         f"HINT_QR = {scad_str(cfg.get('indicacion_qr', 'ESCANEÁ EL QR'))};",
@@ -140,9 +143,12 @@ def escribir_config(cfg, destino):
                        ("COL_SOPORTE", "soporte"), ("COL_FICHA", "ficha")]:
         L.append(f'{var} = "{hexcol(cfg, clave)}";')
     L.append(f'COL_LOGO_DET = "{hexcol(cfg, "logo_detalle" if "logo_detalle" in cfg["colores"] else "logo")}";')
+    L.append(f'COL_LOGO_TXT = "{hexcol(cfg, "logo_texto" if "logo_texto" in cfg["colores"] else "logo")}";')
     L.append(f"// QR: {cfg['qr_contenido']}  (versión {qr.version}, corrección {qr.error})")
     L.append("QR = [\n" + ",\n".join("  [" + ",".join(map(str, r)) + "]" for r in filas) + "\n];")
     L.append("module logo_huecos2d() {}   // lo completa calar_logo()")
+    L.append("module logo_puentes_sim2d() {}   // lo completa puentes_logo()")
+    L.append("module logo_puentes_txt2d() {}   // lo completa puentes_logo()")
     L.append("include <../../../src/mostrador.scad>")
     destino.parent.mkdir(parents=True, exist_ok=True)
     destino.write_text("\n".join(L) + "\n", encoding="utf-8")
@@ -254,12 +260,140 @@ def calar_logo(config_scad, tmp):
     return len(polys)
 
 
+# ----------------------------------------------------------------- puentes para cortar
+SPRUE = 0.9          # ancho de los puentecitos (mm)
+SPRUE_IN = 0.6       # cuánto entran en cada parte
+
+
+def _componentes(svg):
+    g = Polygon()
+    for anillo in _anillos_svg(svg.read_text()):
+        g = g.symmetric_difference(Polygon(anillo).buffer(0))
+    return list(getattr(g, "geoms", [g]))
+
+
+def _tramo(parte, o, u, signo):
+    """Sobre la recta o + s*u, el borde de 'parte' que mira hacia el otro lado
+    (signo +1: el punto más adelante de la parte; -1: el más atrás)."""
+    linea = LineString([tuple(o - u * 30), tuple(o + u * 30)])
+    inter = linea.intersection(parte)
+    if inter.is_empty:
+        return None
+    ss = [float(np.dot(np.array(c) - o, u)) for g in getattr(inter, "geoms", [inter]) for c in g.coords]
+    return max(ss) if signo > 0 else min(ss)
+
+
+def _puente(a, b, lejos_de=None):
+    """Barrita entre las partes a y b: donde el hueco es más corto, apoyada
+    entera (todo su ancho) en las dos partes y lo más centrada posible."""
+    if lejos_de is not None:
+        a = a.difference(lejos_de)
+        b = b.difference(lejos_de)
+        if a.is_empty or b.is_empty:
+            return None, 9e9
+    p, q = nearest_points(a, b)
+    d = np.array([q.x - p.x, q.y - p.y])
+    L = float(np.hypot(*d))
+    if L < 1e-6:
+        return None, 0.0
+    u = d / L
+    nrm = np.array([-u[1], u[0]])
+    base = np.array([p.x, p.y])
+    cand = []
+    for t in np.linspace(-6, 6, 241):
+        fin_a, ini_b = [], []
+        for dt in (-SPRUE / 2, 0, SPRUE / 2):
+            o = base + nrm * (t + dt)
+            ea, sb = _tramo(a, o, u, +1), _tramo(b, o, u, -1)
+            if ea is None or sb is None or sb < ea - 1e-6:
+                break
+            fin_a.append(ea)
+            ini_b.append(sb)
+        else:
+            cand.append((max(ini_b) - min(fin_a), t, min(fin_a), max(ini_b)))
+    if not cand:
+        return None, 9e9
+    gmin = min(c[0] for c in cand)
+    buenos = [c for c in cand if c[0] <= gmin + 0.15]
+    largo, t, sa, sb = buenos[len(buenos) // 2]          # el del medio de los más cortos
+    o = base + nrm * t
+    barra = LineString([tuple(o + u * (sa - SPRUE_IN)), tuple(o + u * (sb + SPRUE_IN))]).buffer(
+        SPRUE / 2, cap_style=2)
+    return barra, largo
+
+
+def _poligonos_scad(geom):
+    polys = []
+    for p in getattr(geom, "geoms", [geom]):
+        if p.is_empty:
+            continue
+        anillos = [list(p.exterior.coords)[:-1]] + [list(r.coords)[:-1] for r in p.interiors]
+        pts, paths, n = [], [], 0
+        for r in anillos:
+            pts += r
+            paths.append(list(range(n, n + len(r))))
+            n += len(r)
+        polys.append("  polygon(points=[" + ",".join(f"[{x:.3f},{y:.3f}]" for x, y in pts) + "], paths="
+                     + str(paths).replace(" ", "") + ");")
+    return "\n".join(polys)
+
+
+def puentes_logo(config_scad, tmp):
+    """Logos de piezas sueltas (Interfisa): une todas las partes de cada pieza
+    con puentecitos arriba, para imprimir y ubicar cada pieza de una vez."""
+    res = {}
+    for clave, parte in [("sim", "if_simbolo2d"), ("txt", "if_texto2d")]:
+        svg = tmp / f"{parte}.svg"
+        run(["openscad", "-D", f'part="{parte}"', "-o", str(svg), str(config_scad)])
+        comps = _componentes(svg)
+        barras = []
+        if clave == "txt":
+            # renglones (INTERFISA / BANCO): letras vecinas unidas; los renglones, con 2 puentes
+            ys = sorted({round(c.bounds[1], 0) for c in comps})
+            filas = [sorted([c for c in comps if round(c.bounds[1], 0) == y], key=lambda c: c.bounds[0]) for y in ys]
+            for fila in filas:
+                for a, b in zip(fila, fila[1:]):
+                    barra, _ = _puente(a, b)
+                    if barra is not None:
+                        barras.append(barra)
+            for abajo, arriba in zip(filas, filas[1:]):
+                todo = unary_union(arriba)
+                for letra in (abajo[0], abajo[-1]):
+                    barra, _ = _puente(letra, todo)
+                    if barra is not None:
+                        barras.append(barra)
+        else:
+            # la parte más grande es el centro; cada gancho se une con 2 puentes
+            comps.sort(key=lambda c: -c.area)
+            centro = comps[0]
+            for c in comps[1:]:
+                b1, _ = _puente(c, centro)
+                barras.append(b1)
+                b2, L2 = _puente(c, centro, lejos_de=b1.buffer(3.0))
+                if b2 is not None and L2 < 3.0:
+                    barras.append(b2)
+        todo = unary_union(comps + barras)
+        if todo.geom_type != "Polygon":
+            raise RuntimeError(f"los puentes no unen todas las partes de {parte}")
+        res[clave] = (len(comps), len(barras))
+        txt = config_scad.read_text(encoding="utf-8")
+        txt = txt.replace(f"module logo_puentes_{clave}2d() {{}}   // lo completa puentes_logo()",
+                          f"module logo_puentes_{clave}2d() {{\n" + _poligonos_scad(unary_union(barras)) + "\n}")
+        config_scad.write_text(txt, encoding="utf-8")
+    return res
+
+
 def exportar_partes(config_scad, tmp, cfg):
     partes = sorted({p for _, vols in piezas_def(cfg) for _, ps, _ in vols for p in ps})
 
     def una(p):
         out = tmp / f"{p}.stl"
-        run(["openscad", "--export-format", "binstl", "-D", f'part="{p}"', "-o", str(out), str(config_scad)])
+        r = subprocess.run(["openscad", "--export-format", "binstl", "-D", f'part="{p}"', "-o", str(out),
+                            str(config_scad)], capture_output=True, text=True)
+        if r.returncode != 0 and "top level object is empty" in r.stderr:
+            return p, np.zeros((0, 3, 3))          # parte que este diseño no usa (p. ej. pernos)
+        if r.returncode != 0:
+            raise RuntimeError(f"Falló la exportación de {p}:\n{r.stderr}")
         return p, leer_stl(out)
 
     with ThreadPoolExecutor() as ex:
@@ -648,8 +782,9 @@ def escribir_leeme(cfg, resumen, out):
         se = e.get(est, {}).get("segundos", 0) if est else 0
         tg, tr, te = tg + g, tr + sr, te + se
         cambio = (f"**PAUSA en la capa {round(Z_CAMBIO / CAPA)} ({Z_CAMBIO:.2f} mm)** → poner **{b}**" if b else "no")
+        gtxt = f"{g:.0f} g" if g >= 1 else f"{g:.1f} g"
         L.append(f"| {i} | `{r['archivo']}` | {', '.join(r['piezas'])} | {a} | {cambio} | "
-                 f"{g:.0f} g | {hm(sr) if sr else '-'} | {hm(se) if se else '-'} |")
+                 f"{gtxt} | {hm(sr) if sr else '-'} | {hm(se) if se else '-'} |")
     L.append(f"| | **TOTAL** | | | | **{tg:.0f} g** | **{hm(tr)}** | **{hm(te)}** |")
     L += ["", "Tiempos calculados con PrusaSlicer (PLA, capa 0.2 mm, 2 paredes, relleno 10 % giroide). "
           "No incluyen calentar la cama ni los cambios de filamento (~3 min cada uno).", "",
@@ -658,6 +793,11 @@ def escribir_leeme(cfg, resumen, out):
           "Cuando la impresora se detenga: retirá el filamento, cargá el del 2º color, purgá un poco y reanudá.", ""]
     L += [f"**Sticker NFC de esta cuenta:** grabalo con NFC Tools (*Escribir → Agregar registro → URL*) con "
           f"`{cfg['qr_contenido']}`, el mismo link del QR.", ""]
+    if cfg.get("logo_tipo") == "interfisa":
+        L += ["**Logo (símbolo naranja + texto azul):** cada uno sale de una pieza, con sus partes unidas por "
+              "**puentecitos finos arriba**. El panel tiene huecos de 0,6 mm con la forma exacta: poné una gota de "
+              "pegamento en cada hueco, apoyá la pieza entera con los puentes hacia arriba y, cuando seque, "
+              "**cortá los puentecitos con un cúter** al ras.", ""]
     q = next((r["verificacion_qr"] for r in resumen if "verificacion_qr" in r), None)
     if q:
         L.append(f"Verificación del QR sobre el modelo 3D: **{'se lee bien' if q['ok'] else 'NO se pudo leer'}** "
@@ -692,6 +832,9 @@ def main():
         if cfg.get("logo_tipo", "texto") == "texto":
             n = calar_logo(config_scad, tmp)
             print(f"Logo calado: {n} letras/partes atraviesan la placa")
+        elif cfg["logo_tipo"] == "interfisa":
+            for k, (nc, nb) in puentes_logo(config_scad, tmp).items():
+                print(f"Logo {k}: {nc} partes unidas con {nb} puentecitos para cortar")
         else:
             print(f"Logo: {cfg['logo_tipo']} (dibujado en mostrador.scad)")
         print("Exportando piezas con OpenSCAD...")

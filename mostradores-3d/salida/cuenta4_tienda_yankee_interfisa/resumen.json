@@ -1,0 +1,133 @@
+[
+  {
+    "archivo_unico": "cuenta4_tienda_yankee_interfisa__4_camas.3mf",
+    "camas": [
+      "1 Base + Soportes (blanco)",
+      "2 Logo banco (naranja)",
+      "3 Texto banco (azul)",
+      "4 Panel + Ficha QR + Ficha NFC (blanco) PAUSA capa 10 (2.0 mm) -> negro"
+    ]
+  },
+  {
+    "archivo": "1_base_soportes__BLANCO.3mf",
+    "firma": [
+      "blanco",
+      null
+    ],
+    "piezas": [
+      "Base",
+      "Soporte lateral 1",
+      "Soporte lateral 2"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "2h 47m 39s",
+        "gramos": 34.79,
+        "metros": 11.66543,
+        "z_cambio": null,
+        "z_max": 8.0,
+        "segundos": 10059
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1h 6m 26s",
+        "gramos": 34.79,
+        "metros": 11.66543,
+        "z_cambio": null,
+        "z_max": 8.0,
+        "segundos": 3986
+      }
+    }
+  },
+  {
+    "archivo": "2_logo-banco__NARANJA.3mf",
+    "firma": [
+      "naranja",
+      null
+    ],
+    "piezas": [
+      "Logo banco"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "3m 31s",
+        "gramos": 0.43,
+        "metros": 0.14355,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 211
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1m 33s",
+        "gramos": 0.43,
+        "metros": 0.14355,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 93
+      }
+    }
+  },
+  {
+    "archivo": "3_texto-banco__AZUL.3mf",
+    "firma": [
+      "azul",
+      null
+    ],
+    "piezas": [
+      "Texto banco"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "3m 36s",
+        "gramos": 0.29,
+        "metros": 0.09804,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 216
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1m 52s",
+        "gramos": 0.29,
+        "metros": 0.09804,
+        "z_cambio": null,
+        "z_max": 1.8,
+        "segundos": 112
+      }
+    }
+  },
+  {
+    "archivo": "4_panel_ficha-qr_ficha-nfc__BLANCO__PAUSA-capa10-2.0mm__NEGRO.3mf",
+    "firma": [
+      "blanco",
+      "negro"
+    ],
+    "piezas": [
+      "Panel",
+      "Ficha QR",
+      "Ficha NFC"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "4h 47m 0s",
+        "gramos": 59.81,
+        "metros": 20.05202,
+        "z_cambio": 2.0,
+        "z_max": 2.4,
+        "segundos": 17220
+      },
+      "rapido_sparkx-i7": {
+        "tiempo": "1h 52m 21s",
+        "gramos": 59.81,
+        "metros": 20.05202,
+        "z_cambio": 2.0,
+        "z_max": 2.4,
+        "segundos": 6741
+      }
+    }
+  },
+  {
+    "verificacion_qr": {
+      "ok": true,
+      "leido": "https://cannelinterfisayankee.netlify.app"
+    }
+  }
+]

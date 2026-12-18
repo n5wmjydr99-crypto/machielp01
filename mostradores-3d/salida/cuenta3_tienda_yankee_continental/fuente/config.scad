@@ -6,6 +6,7 @@ LOGO_TIPO = "continental";
 LOGO_TXT = "";
 CARD_TITLE = "CANELL SRL";
 CARD_SUB = "Banco Continental";
+CARD_SUB2 = "";
 CAMPOS = [["Número de cuenta", "4948249009"], ["Titular", "CANELL SRL"], ["Banco", "Banco Continental"]];
 HINTS = true;
 HINT_QR = "ESCANEÁ EL QR";
@@ -17,6 +18,7 @@ COL_LOGO = "#1F4FA0";
 COL_SOPORTE = "#F4F4F2";
 COL_FICHA = "#F4F4F2";
 COL_LOGO_DET = "#C8D62E";
+COL_LOGO_TXT = "#1F4FA0";
 // QR: https://canellcontiyankee.netlify.app  (versión 3, corrección M)
 QR = [
   [1,1,1,1,1,1,1,0,1,1,0,0,0,1,0,0,0,0,1,0,0,0,1,1,1,1,1,1,1],
@@ -50,4 +52,6 @@ QR = [
   [1,1,1,1,1,1,1,0,1,1,0,0,0,1,1,0,1,0,0,0,1,0,0,1,1,1,0,0,1]
 ];
 module logo_huecos2d() {}   // lo completa calar_logo()
+module logo_puentes_sim2d() {}   // lo completa puentes_logo()
+module logo_puentes_txt2d() {}   // lo completa puentes_logo()
 include <../../../src/mostrador.scad>

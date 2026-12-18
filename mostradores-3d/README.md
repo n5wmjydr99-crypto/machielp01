@@ -8,7 +8,7 @@ del bloc de notas:
 * **Soportes laterales curvos**, como en la vista de costado del boceto
 
 Cada pieza se imprime en su color y después se encastra. Cada diseño sale en **un solo archivo 3MF
-con 3 camas (placas)**, preparado para la **Creality SparkX i7 (cama de 260 × 260 mm)**:
+con todas sus camas (placas)** (3 en los diseños 1–3, 4 en el diseño 4), preparado para la **Creality SparkX i7 (cama de 260 × 260 mm)**:
 
 * **Mismo color = misma cama.** Las piezas de un solo color se imprimen juntas (base + soportes en
   blanco; el logo naranja aparte).
@@ -27,7 +27,7 @@ cambiar. Como respaldo, las mismas 3 camas también están como archivos sueltos
 | 1 · Tienda Yankee · Itaú · CANELL S.R.L. (cuenta 720109475) | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__3_camas.3mf` | listo |
 | 2 · Tienda Yankee · Itaú · CANELL S.R.L. (cuenta 720109476) | [`salida/cuenta2_tienda_yankee_itau`](salida/cuenta2_tienda_yankee_itau/LEEME.md) → `cuenta2_tienda_yankee_itau__3_camas.3mf` | listo |
 | 3 · Tienda Yankee · Banco Continental · CANELL SRL (cuenta 4948249009) | [`salida/cuenta3_tienda_yankee_continental`](salida/cuenta3_tienda_yankee_continental/LEEME.md) → `cuenta3_tienda_yankee_continental__3_camas.3mf` | listo |
-| 4 | — | falta que me pases los datos |
+| 4 · Tienda Yankee · Interfisa Banco · CANELL SRL (cuenta 10303986) | [`salida/cuenta4_tienda_yankee_interfisa`](salida/cuenta4_tienda_yankee_interfisa/LEEME.md) → `cuenta4_tienda_yankee_interfisa__4_camas.3mf` | listo |
 
 ![Diseño 1 armado](salida/cuenta1_tienda_yankee_itau/vistas/armado_frente.png)
 
@@ -121,7 +121,8 @@ G-code → Filament Change* en la capa 10.
    grabalo con la app gratuita **NFC Tools**: *Escribir → Agregar registro → URL* con el mismo link
    del QR **de esa cuenta** (está en el LEEME de cada diseño: cuenta 1 →
    `https://itacannelyankee1.netlify.app`, cuenta 2 → `https://itayankee2.netlify.app`,
-   cuenta 3 → `https://canellcontiyankee.netlify.app`).
+   cuenta 3 → `https://canellcontiyankee.netlify.app`, cuenta 4 →
+   `https://cannelinterfisayankee.netlify.app`).
    Ojo con no mezclar los stickers entre mostradores. Pegalo en el hueco redondo del fondo del
    alojamiento derecho de la base. La ficha NFC va encima y lo tapa.
 2. **Panel → base**: meté las 3 lengüetas de abajo del panel en las 3 ranuras traseras de la base.
@@ -130,7 +131,8 @@ G-code → Filament Change* en la capa 10.
 4. **Logo**: tiene 2 agujeritos debajo que calzan en los pernos del panel, así queda
    derecho solo. Pegalo con unas gotas de cianoacrilato o con cinta doble faz fina. En el logo
    calado, poné el pegamento en la parte naranja (no en las letras) para que no se vea por los
-   agujeros; el panel blanco de abajo es el que forma las letras.
+   agujeros; el panel blanco de abajo es el que forma las letras. (En el diseño 4 el logo va
+   distinto: ver la sección 4.)
 5. **Fichas**: la ficha QR va en el alojamiento grande y la NFC en el chico. Si quedan flojas,
    usá una gota de pegamento.
 6. Recomendado: poné **cinta doble faz o patitas antideslizantes** debajo de la base. El panel
@@ -149,6 +151,15 @@ si queda flojo, una gota de pegamento.
   **verde lima**: empezá en azul y en la **pausa de la capa 10** cambiá a verde lima. El triángulo
   tiene 1 mm de relieve para que el azul de abajo no se transparente. El centro del logo queda
   sostenido por **2 puentecitos azules** en el aro (arriba y abajo).
+* **Cuenta 4 (Interfisa Banco)**: el logo son **2 piezas de un solo color, cada una en su cama**:
+  el símbolo en **naranja** (cama 2) y el texto "INTERFISA BANCO" en **azul** (cama 3). No llevan
+  pausa; la única pausa del diseño sigue siendo la del panel (capa 10).
+  * El símbolo tiene 3 partes sueltas y el texto 14 letras. Para que no se pierdan, salen unidas
+    por **puentecitos finos arriba** (0,6 mm).
+  * El panel tiene **huecos de 0,6 mm con la forma exacta** del símbolo y del texto: las piezas
+    entran solas en su lugar, sin medir.
+  * Armado: poné una gota de pegamento en cada hueco, apoyá la pieza entera con los puentes
+    hacia arriba y, cuando seque, **cortá los puentecitos con un cúter** al ras.
 
 Para cada cuenta pasame lo mismo que para la primera: la foto del bloc (si cambia algo del
 diseño), los datos de la tarjeta, el banco y el **QR** (imagen o link). Con eso se genera un
