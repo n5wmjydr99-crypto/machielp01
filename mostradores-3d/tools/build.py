@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Genera los archivos 3MF listos para imprimir de un mostrador QR + NFC.
+
+    python3 tools/build.py disenos/cuenta1.json
+
+Necesita: openscad, python3 con numpy y segno.
+Opcional: prusa-slicer (estima tiempo/filamento), xvfb-run (vistas PNG),
+          zbarimg (comprueba que el QR impreso se pueda leer).
+
+Cada 3MF es UNA impresión: trae las piezas acomodadas en una cama de
+220 x 220 mm, cada pieza con sus colores, y el cambio de filamento marcado
+(PrusaSlicer lo toma solo; en Bambu Studio / Orca se agrega con un clic,
+ver LEEME.md).
+"""
+import argparse
+import json
+import re
+import shutil
+import struct
+import subprocess
+import sys
+import tempfile
+import zipfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import segno
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src" / "mostrador.scad"
+PERFILES = ROOT / "tools" / "perfiles"
+
+CAMA = 220.0          # cama de referencia (Ender-3, A1, P1S, K1, etc.)
+MARGEN = 8.0
+SEPARACION = 6.0
+PLACA_T = 1.8         # = PLACA_T de mostrador.scad
+CAPA = 0.2
+Z_CAMBIO = round(PLACA_T + CAPA, 2)   # primera capa en el 2do color (2.0 mm)
+
+COLORES = {
+    "blanco": "#F4F4F2", "negro": "#1B1B1B", "naranja": "#EC7000",
+    "gris claro": "#C9CDD2", "gris": "#8E9399", "azul": "#1F4FA0",
+    "rojo": "#D0202A", "amarillo": "#F7C600", "verde": "#1E8E3E",
+    "celeste": "#4FB3E8", "dorado": "#C9A227", "plateado": "#B8BCC2",
+}
+
+# pieza -> volúmenes (nombre, partes de mostrador.scad, clave de color)
+PIEZAS = [
+    ("Base", [("Base", ["base"], "base")]),
+    ("Panel", [("Panel", ["panel_body"], "panel"),
+               ("Textos del panel", ["panel_txt", "panel_pernos"], "texto")]),
+    ("Soporte lateral 1", [("Soporte", ["gusset"], "soporte")]),
+    ("Soporte lateral 2", [("Soporte", ["gusset"], "soporte")]),
+    ("Logo banco", [("Placa logo", ["tile_body"], "logo"),
+                    ("Letras logo", ["tile_det"], "logo_texto")]),
+    ("Marco tarjeta", [("Marco", ["frame_body"], "marco"),
+                       ("Titulo tarjeta", ["frame_det"], "texto")]),
+    ("Ficha QR", [("Ficha QR", ["qr_body"], "ficha"),
+                  ("Codigo QR", ["qr_det"], "texto")]),
+    ("Ficha NFC", [("Ficha NFC", ["nfc_body"], "ficha"),
+                   ("Icono NFC", ["nfc_det"], "texto")]),
+]
+
+
+# ----------------------------------------------------------------- utilidades
+def hexcol(cfg, clave):
+    nombre = cfg["colores"][clave]
+    return nombre if nombre.startswith("#") else COLORES[nombre.lower()]
+
+
+def scad_str(s):
+    return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def run(cmd, **kw):
+    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    if r.returncode != 0:
+        raise RuntimeError(f"Falló: {' '.join(map(str, cmd))}\n{r.stdout}\n{r.stderr}")
+    return r
+
+
+def leer_stl(path):
+    data = Path(path).read_bytes()
+    if data[:5] == b"solid" and b"facet" in data[:400]:
+        nums = re.findall(rb"vertex\s+(\S+)\s+(\S+)\s+(\S+)", data)
+        return np.array(nums, dtype=np.float64).reshape(-1, 3, 3)
+    n = struct.unpack("<I", data[80:84])[0]
+    dt = np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
+    return np.frombuffer(data, dtype=dt, count=n, offset=84)["v"].astype(np.float64)
+
+
+def indexar(tris):
+    v = tris.reshape(-1, 3)
+    uniq, inv = np.unique(np.round(v, 4), axis=0, return_inverse=True)
+    f = inv.reshape(-1, 3)
+    ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])
+    return uniq, f[ok]
+
+
+# ----------------------------------------------------------------- generación
+def escribir_config(cfg, destino):
+    qr = segno.make(cfg["qr_contenido"], error="m")
+    filas = [list(r) for r in qr.matrix_iter(border=0)]
+    filas = [[1 if b else 0 for b in r] for r in filas]
+    L = [
+        "// Generado por tools/build.py - editá disenos/<cuenta>.json y volvé a correrlo",
+        'part = "assembly";',
+        f"TIENDA_L1 = {scad_str(cfg['tienda_linea1'])};",
+        f"TIENDA_L2 = {scad_str(cfg['tienda_linea2'])};",
+        f"LOGO_TXT = {scad_str(cfg['logo_banco_texto'])};",
+        f"CARD_TITLE = {scad_str(cfg['tarjeta_titulo'])};",
+        f"CARD_SUB = {scad_str(cfg['tarjeta_subtitulo'])};",
+        "CAMPOS = [" + ", ".join(f"[{scad_str(a)}, {scad_str(b)}]" for a, b in cfg["campos"]) + "];",
+        f"HINTS = {'true' if cfg.get('indicaciones', True) else 'false'};",
+        f"HINT_QR = {scad_str(cfg.get('indicacion_qr', 'ESCANEÁ EL QR'))};",
+        f"HINT_NFC = {scad_str(cfg.get('indicacion_nfc', 'ACERCÁ TU CELULAR'))};",
+    ]
+    for var, clave in [("COL_BASE", "base"), ("COL_PANEL", "panel"), ("COL_TEXTO", "texto"),
+                       ("COL_LOGO", "logo"), ("COL_LOGO_TXT", "logo_texto"), ("COL_MARCO", "marco"),
+                       ("COL_SOPORTE", "soporte"), ("COL_FICHA", "ficha")]:
+        L.append(f'{var} = "{hexcol(cfg, clave)}";')
+    L.append(f"// QR: {cfg['qr_contenido']}  (versión {qr.version}, corrección {qr.error})")
+    L.append("QR = [\n" + ",\n".join("  [" + ",".join(map(str, r)) + "]" for r in filas) + "\n];")
+    L.append("include <../../../src/mostrador.scad>")
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    destino.write_text("\n".join(L) + "\n", encoding="utf-8")
+    return qr
+
+
+def exportar_partes(config_scad, tmp):
+    partes = sorted({p for _, vols in PIEZAS for _, ps, _ in vols for p in ps})
+
+    def una(p):
+        out = tmp / f"{p}.stl"
+        run(["openscad", "--export-format", "binstl", "-D", f'part="{p}"', "-o", str(out), str(config_scad)])
+        return p, leer_stl(out)
+
+    with ThreadPoolExecutor() as ex:
+        return dict(ex.map(una, partes))
+
+
+def piezas_con_mallas(cfg, mallas):
+    piezas = []
+    for nombre, vols in PIEZAS:
+        vv = []
+        for vnombre, partes, clave in vols:
+            tris = np.concatenate([mallas[p] for p in partes])
+            vv.append(dict(nombre=vnombre, tris=tris, color=cfg["colores"][clave], hex=hexcol(cfg, clave)))
+        todos = np.concatenate([v["tris"] for v in vv]).reshape(-1, 3)
+        mn, mx = todos.min(0), todos.max(0)
+        piezas.append(dict(nombre=nombre, vols=vv, mn=mn, mx=mx,
+                           firma=(vv[0]["color"], vv[1]["color"] if len(vv) > 1 else None)))
+    return piezas
+
+
+def agrupar(piezas):
+    """Agrupa por (color de la pieza, color del detalle) y acomoda en camas."""
+    grupos = {}
+    for p in piezas:
+        grupos.setdefault(p["firma"], []).append(p)
+    trabajos = []
+    util = CAMA - 2 * MARGEN
+    for firma, ps in grupos.items():
+        ps = sorted(ps, key=lambda p: -(p["mx"][1] - p["mn"][1]))
+        camas, actual, cx, cw, y = [], [], 0.0, 0.0, 0.0
+        for p in ps:
+            w, h = p["mx"][0] - p["mn"][0], p["mx"][1] - p["mn"][1]
+            if w > util or h > util:
+                print(f"  ! {p['nombre']} ({w:.0f}x{h:.0f} mm) no entra en {CAMA:.0f} mm", file=sys.stderr)
+            if y > 0 and y + h > util:
+                cx, cw, y = cx + cw + SEPARACION, 0.0, 0.0
+            if actual and cx + w > util:
+                camas.append(actual)
+                actual, cx, cw, y = [], 0.0, 0.0, 0.0
+            actual.append((p, cx, y))
+            y += h + SEPARACION
+            cw = max(cw, w)
+        camas.append(actual)
+        for cama in camas:
+            ancho = max(x + p["mx"][0] - p["mn"][0] for p, x, _ in cama)
+            alto = max(y + p["mx"][1] - p["mn"][1] for p, _, y in cama)
+            ox, oy = (CAMA - ancho) / 2, (CAMA - alto) / 2
+            trabajos.append(dict(firma=firma, items=[(p, ox + x, oy + y) for p, x, y in cama]))
+    # primero lo que no lleva cambio de color, después el resto
+    trabajos.sort(key=lambda t: (t["firma"][1] is not None, ))
+    return trabajos
+
+
+def nombre_trabajo(i, t):
+    a, b = t["firma"]
+    nombres = sorted({p["nombre"].split(" ")[0].lower() for p, _, _ in t["items"]},
+                     key=lambda s: ["base", "panel", "ficha", "soporte", "logo", "marco"].index(s)
+                     if s in ["base", "panel", "ficha", "soporte", "logo", "marco"] else 9)
+    piezas = "_".join(nombres)
+    col = a.upper().replace(" ", "-") + (f"_cambia-a_{b.upper().replace(' ', '-')}" if b else "")
+    return f"{i}_{piezas}__{col}.3mf"
+
+
+def escribir_3mf(t, destino, miniatura=None):
+    mats = []
+    for p, _, _ in t["items"]:
+        for v in p["vols"]:
+            if (v["color"], v["hex"]) not in mats:
+                mats.append((v["color"], v["hex"]))
+    xml = ['<?xml version="1.0" encoding="UTF-8"?>',
+           '<model unit="millimeter" xml:lang="es-PY" '
+           'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">',
+           '<metadata name="Title">Mostrador QR + NFC</metadata>',
+           '<metadata name="Application">mostradores-3d/tools/build.py</metadata>',
+           "<resources>",
+           '<basematerials id="1">' + "".join(
+               f'<base name="{n}" displaycolor="{h}FF"/>' for n, h in mats) + "</basematerials>"]
+    # Cada pieza = UN objeto con una sola malla; las partes (cuerpo / texto)
+    # se declaran por rango de triángulos en Slic3r_PE_model.config.
+    # PrusaSlicer (y sus derivados) las cargan como partes del mismo objeto;
+    # un slicer que no lea ese archivo ve un solo objeto, que igual se imprime
+    # bien con el cambio de filamento por altura.
+    oid, build, conf = 1, [], ['<?xml version="1.0" encoding="UTF-8"?>', "<config>"]
+    for p, x, y in t["items"]:
+        oid += 1
+        vs, fs, rangos, base_v, base_f = [], [], [], 0, 0
+        for v in p["vols"]:
+            verts, faces = indexar(v["tris"])
+            vs.append(verts)
+            fs.append(faces + base_v)
+            rangos.append((base_f, base_f + len(faces) - 1, v["nombre"]))
+            base_v += len(verts)
+            base_f += len(faces)
+        verts, faces = np.concatenate(vs), np.concatenate(fs)
+        # posición en la cama incorporada a los vértices (transformación identidad)
+        verts = verts + np.array([x - p["mn"][0], y - p["mn"][1], -p["mn"][2]])
+        pindex = mats.index((p["vols"][0]["color"], p["vols"][0]["hex"]))
+        xml.append(f'<object id="{oid}" name="{p["nombre"]}" type="model" pid="1" pindex="{pindex}">'
+                   "<mesh><vertices>")
+        xml.append("".join(f'<vertex x="{a:.4f}" y="{b:.4f}" z="{c:.4f}"/>' for a, b, c in verts))
+        xml.append("</vertices><triangles>")
+        xml.append("".join(f'<triangle v1="{i}" v2="{j}" v3="{k}"/>' for i, j, k in faces))
+        xml.append("</triangles></mesh></object>")
+        build.append(f'<item objectid="{oid}"/>')
+        conf.append(f' <object id="{oid}" instances_count="1">')
+        conf.append(f'  <metadata type="object" key="name" value="{p["nombre"]}"/>')
+        for a0, a1, vn in rangos:
+            conf += [f'  <volume firstid="{a0}" lastid="{a1}">',
+                     f'   <metadata type="volume" key="name" value="{vn}"/>',
+                     '   <metadata type="volume" key="volume_type" value="ModelPart"/>',
+                     '   <mesh edges_fixed="0" degenerate_facets="0" facets_removed="0" '
+                     'facets_reversed="0" backwards_edges="0"/>',
+                     "  </volume>"]
+        conf.append(" </object>")
+    conf.append("</config>")
+    xml += ["</resources>", "<build>", *build, "</build>", "</model>"]
+
+    tipos = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+             '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+             '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+             '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>'
+             '<Default Extension="png" ContentType="image/png"/>'
+             '<Default Extension="xml" ContentType="application/xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" '
+            'Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>'
+            + ('<Relationship Target="/Metadata/thumbnail.png" Id="rel1" '
+               'Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/thumbnail"/>'
+               if miniatura else "") + "</Relationships>")
+    with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml", tipos)
+        z.writestr("_rels/.rels", rels)
+        z.writestr("3D/3dmodel.model", "\n".join(xml))
+        z.writestr("Metadata/Slic3r_PE_model.config", "\n".join(conf) + "\n")
+        if miniatura:
+            z.write(miniatura, "Metadata/thumbnail.png")
+        cambio = t["firma"][1]
+        if cambio:
+            h = next(v["hex"] for p, _, _ in t["items"] for v in p["vols"] if v["color"] == cambio)
+            # PrusaSlicer
+            z.writestr("Metadata/Prusa_Slicer_custom_gcode_per_print_z.xml",
+                       '<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_print_z>\n'
+                       f'<code print_z="{Z_CAMBIO}" type="0" extruder="1" color="{h}" extra="" gcode="M600"/>\n'
+                       '<mode value="SingleExtruder"/>\n</custom_gcodes_per_print_z>\n')
+            # Bambu Studio / OrcaSlicer (si no lo toma, se agrega a mano: ver LEEME)
+            z.writestr("Metadata/custom_gcode_per_layer.xml",
+                       '<?xml version="1.0" encoding="utf-8"?>\n<custom_gcodes_per_layer>\n<plate>\n'
+                       '<plate_info id="1"/>\n'
+                       f'<layer top_z="{Z_CAMBIO}" type="0" extruder="1" color="{h}" extra="" gcode="M600"/>\n'
+                       '<mode value="SingleExtruder"/>\n</plate>\n</custom_gcodes_per_layer>\n')
+
+
+# ----------------------------------------------------------------- vistas
+def png(scad, salida, camara, tam="1400,1400", proy="p", extra=()):
+    cmd = ["xvfb-run", "-a", "openscad", "-o", str(salida), f"--imgsize={tam}",
+           f"--camera={camara}", "--viewall", "--autocenter", f"--projection={proy}",
+           "--colorscheme=Tomorrow", *extra, str(scad)]
+    run(cmd)
+
+
+def miniatura_trabajo(t, tmp, nombre):
+    """Renderiza la cama de un trabajo (para la miniatura del 3MF)."""
+    lineas = []
+    for k, (p, x, y) in enumerate(t["items"]):
+        for j, v in enumerate(p["vols"]):
+            f = tmp / f"mini_{nombre}_{k}_{j}.stl"
+            tris = v["tris"].astype("<f4")
+            with open(f, "wb") as fh:
+                fh.write(b"\0" * 80 + struct.pack("<I", len(tris)))
+                rec = np.zeros(len(tris), dtype=np.dtype([("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")]))
+                rec["v"] = tris
+                fh.write(rec.tobytes())
+            lineas.append(f'color("{v["hex"]}") translate([{x - p["mn"][0]:.2f},{y - p["mn"][1]:.2f},0]) import("{f}");')
+    lineas.append(f'color("#d0d0d0") translate([0,0,-0.6]) cube([{CAMA},{CAMA},0.5]);')
+    scad = tmp / f"mini_{nombre}.scad"
+    scad.write_text("\n".join(lineas))
+    out = tmp / f"mini_{nombre}.png"
+    png(scad, out, "0,0,0,35,0,20,500", tam="512,512")
+    return out
+
+
+# ----------------------------------------------------------------- estimación
+def estimar(archivo3mf, tmp):
+    res = {}
+    for perfil in sorted(PERFILES.glob("*.ini")):
+        g = tmp / f"{archivo3mf.stem}__{perfil.stem}.gcode"
+        r = subprocess.run(["prusa-slicer", "--export-gcode", "--dont-arrange", "--load", str(perfil),
+                            "--output", str(g), str(archivo3mf)], capture_output=True, text=True)
+        if r.returncode != 0 or not g.exists():
+            res[perfil.stem] = dict(error=(r.stdout + r.stderr)[-600:])
+            continue
+        txt = g.read_text(errors="ignore")
+        t = re.search(r"estimated printing time \(normal mode\) = (.+)", txt)
+        gr = re.search(r"filament used \[g\] = ([\d.]+)", txt)
+        m = re.search(r"filament used \[mm\] = ([\d.]+)", txt)
+        # dónde quedó el cambio de color
+        zc = None
+        pos = txt.find("\nM600")
+        if pos >= 0:
+            zs = re.findall(r";Z:([\d.]+)", txt[:pos])
+            zc = float(zs[-1]) if zs else None
+        zmax = max(float(z) for z in re.findall(r";Z:([\d.]+)", txt))
+        res[perfil.stem] = dict(tiempo=t.group(1).strip() if t else "?", gramos=float(gr.group(1)) if gr else 0,
+                                metros=float(m.group(1)) / 1000 if m else 0, z_cambio=zc, z_max=zmax,
+                                segundos=a_segundos(t.group(1)) if t else 0)
+    return res
+
+
+def a_segundos(s):
+    tot = 0
+    for n, u in re.findall(r"(\d+)([dhms])", s):
+        tot += int(n) * {"d": 86400, "h": 3600, "m": 60, "s": 1}[u]
+    return tot
+
+
+def hm(seg):
+    return f"{seg // 3600} h {seg % 3600 // 60:02d} min"
+
+
+# ----------------------------------------------------------------- LEEME
+def escribir_leeme(cfg, resumen, out):
+    trab = [r for r in resumen if "archivo" in r]
+    perfiles = sorted({k for r in trab for k in r["estimacion"]})
+    rap = next((p for p in perfiles if p.startswith("rapido")), None)
+    est = next((p for p in perfiles if p.startswith("estandar")), None)
+    L = [f"# {cfg['tienda_linea1']} {cfg['tienda_linea2']} · {cfg['tarjeta_titulo']} · cuenta {cfg['campos'][0][1]}",
+         "", "Archivo generado por `tools/build.py`. Instrucciones completas en `mostradores-3d/README.md`.",
+         "", "![armado](vistas/armado_frente.png)", "",
+         "## Impresiones (cada 3MF = 1 impresión, cama 220 × 220 mm)", "",
+         "| # | Archivo 3MF | Piezas | Color | Cambio de filamento | Filamento | Tiempo (Bambu A1/P1S, K1) | Tiempo (Ender-3 clásica) |",
+         "|---|---|---|---|---|---|---|---|"]
+    tg = tr = te = 0
+    for i, r in enumerate(trab, 1):
+        a, b = r["firma"]
+        e = r["estimacion"]
+        g = e.get(rap or est, {}).get("gramos", 0)
+        sr = e.get(rap, {}).get("segundos", 0) if rap else 0
+        se = e.get(est, {}).get("segundos", 0) if est else 0
+        tg, tr, te = tg + g, tr + sr, te + se
+        cambio = (f"a **{b}** en la capa de **{Z_CAMBIO:.1f} mm** (capa 10)" if b else "no")
+        L.append(f"| {i} | `{r['archivo']}` | {', '.join(r['piezas'])} | {a} | {cambio} | "
+                 f"{g:.0f} g | {hm(sr) if sr else '-'} | {hm(se) if se else '-'} |")
+    L.append(f"| | **TOTAL** | | | | **{tg:.0f} g** | **{hm(tr)}** | **{hm(te)}** |")
+    L += ["", "Tiempos calculados con PrusaSlicer (PLA, capa 0.2 mm, 2 paredes, relleno 10 % giroide). "
+          "No incluyen calentar la cama ni los cambios de filamento (~3 min cada uno).", ""]
+    q = next((r["verificacion_qr"] for r in resumen if "verificacion_qr" in r), None)
+    if q:
+        L.append(f"Verificación del QR sobre el modelo 3D: **{'se lee bien' if q['ok'] else 'NO se pudo leer'}** "
+                 f"→ `{q['leido']}`")
+    L += ["", "## Vistas", "", "| Despiece | Lateral | Panel |", "|---|---|---|",
+          "| ![](vistas/despiece.png) | ![](vistas/armado_lateral.png) | ![](vistas/panel_de_frente.png) |", ""]
+    (out / "LEEME.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+
+
+# ----------------------------------------------------------------- principal
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("diseno")
+    ap.add_argument("--sin-estimar", action="store_true")
+    ap.add_argument("--sin-vistas", action="store_true")
+    a = ap.parse_args()
+
+    cfg = json.loads(Path(a.diseno).read_text(encoding="utf-8"))
+    out = ROOT / "salida" / cfg["carpeta"]
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "vistas").mkdir(parents=True)
+    config_scad = out / "fuente" / "config.scad"
+    qr = escribir_config(cfg, config_scad)
+    print(f"QR: versión {qr.version}-{qr.error}, {qr.symbol_size(border=0)[0]} módulos")
+
+    vistas = not a.sin_vistas and shutil.which("xvfb-run")
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        print("Exportando piezas con OpenSCAD...")
+        mallas = exportar_partes(config_scad, tmp)
+        piezas = piezas_con_mallas(cfg, mallas)
+        trabajos = agrupar(piezas)
+
+        resumen = []
+        for i, t in enumerate(trabajos, 1):
+            nombre = nombre_trabajo(i, t)
+            mini = miniatura_trabajo(t, tmp, f"t{i}") if vistas else None
+            destino = out / nombre
+            escribir_3mf(t, destino, mini)
+            if mini:
+                shutil.copy(mini, out / "vistas" / f"cama_{i}.png")
+            est = estimar(destino, tmp) if not a.sin_estimar and shutil.which("prusa-slicer") else {}
+            resumen.append(dict(archivo=nombre, firma=t["firma"],
+                                piezas=[p["nombre"] for p, _, _ in t["items"]], estimacion=est))
+            print(f"  {nombre}: {', '.join(r for r in resumen[-1]['piezas'])}")
+            for k, v in est.items():
+                print(f"      {k}: {v}")
+
+        if vistas:
+            print("Renderizando vistas...")
+            jobs = [("armado_frente.png", "assembly", "0,0,0,68,0,22,600", "p"),
+                    ("armado_lateral.png", "assembly", "0,0,0,85,0,270,600", "o"),
+                    ("armado_arriba.png", "assembly", "0,0,0,40,0,25,600", "p"),
+                    ("despiece.png", "despiece", "0,0,0,65,0,28,700", "p"),
+                    ("panel_de_frente.png", "panel_vista", "0,0,0,0,0,0,600", "o"),
+                    ("ficha_qr.png", "qr_vista", "0,0,0,0,0,0,300", "o")]
+
+            def r(j):
+                png(config_scad, out / "vistas" / j[0], j[2], proy=j[3], extra=["-D", f'part="{j[1]}"'])
+            with ThreadPoolExecutor() as ex:
+                list(ex.map(r, jobs))
+            if shutil.which("zbarimg"):
+                z = subprocess.run(["zbarimg", "--raw", "-q", str(out / "vistas" / "ficha_qr.png")],
+                                   capture_output=True, text=True)
+                leido = z.stdout.strip()
+                ok = leido == cfg["qr_contenido"]
+                print(f"Verificación QR (render 3D): {'OK' if ok else 'FALLÓ'} -> {leido!r}")
+                resumen.append(dict(verificacion_qr=dict(ok=ok, leido=leido)))
+
+    (out / "resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2), encoding="utf-8")
+    escribir_leeme(cfg, resumen, out)
+    print(f"Listo: {out}")
+
+
+if __name__ == "__main__":
+    main()

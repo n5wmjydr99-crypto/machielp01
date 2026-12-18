@@ -1,0 +1,151 @@
+[
+  {
+    "archivo": "1_base__BLANCO.3mf",
+    "firma": [
+      "blanco",
+      null
+    ],
+    "piezas": [
+      "Base"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "2h 15m 32s",
+        "gramos": 28.79,
+        "metros": 9.65227,
+        "z_cambio": null,
+        "z_max": 8.0,
+        "segundos": 8132
+      },
+      "rapido_bambu-a1-p1s-k1": {
+        "tiempo": "53m 53s",
+        "gramos": 28.79,
+        "metros": 9.65227,
+        "z_cambio": null,
+        "z_max": 8.0,
+        "segundos": 3233
+      }
+    }
+  },
+  {
+    "archivo": "2_soporte__NEGRO.3mf",
+    "firma": [
+      "negro",
+      null
+    ],
+    "piezas": [
+      "Soporte lateral 1",
+      "Soporte lateral 2"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "32m 26s",
+        "gramos": 6.01,
+        "metros": 2.01377,
+        "z_cambio": null,
+        "z_max": 3.0,
+        "segundos": 1946
+      },
+      "rapido_bambu-a1-p1s-k1": {
+        "tiempo": "12m 43s",
+        "gramos": 6.01,
+        "metros": 2.01377,
+        "z_cambio": null,
+        "z_max": 3.0,
+        "segundos": 763
+      }
+    }
+  },
+  {
+    "archivo": "3_panel_ficha__BLANCO_cambia-a_NEGRO.3mf",
+    "firma": [
+      "blanco",
+      "negro"
+    ],
+    "piezas": [
+      "Panel",
+      "Ficha QR",
+      "Ficha NFC"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "4h 36m 42s",
+        "gramos": 59.06,
+        "metros": 19.80248,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 16602
+      },
+      "rapido_bambu-a1-p1s-k1": {
+        "tiempo": "1h 47m 52s",
+        "gramos": 59.06,
+        "metros": 19.80248,
+        "z_cambio": 2.0,
+        "z_max": 2.6,
+        "segundos": 6472
+      }
+    }
+  },
+  {
+    "archivo": "4_logo__NARANJA_cambia-a_BLANCO.3mf",
+    "firma": [
+      "naranja",
+      "blanco"
+    ],
+    "piezas": [
+      "Logo banco"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "16m 21s",
+        "gramos": 3.12,
+        "metros": 1.0477100000000001,
+        "z_cambio": 2.0,
+        "z_max": 2.4,
+        "segundos": 981
+      },
+      "rapido_bambu-a1-p1s-k1": {
+        "tiempo": "6m 33s",
+        "gramos": 3.12,
+        "metros": 1.0477100000000001,
+        "z_cambio": 2.0,
+        "z_max": 2.4,
+        "segundos": 393
+      }
+    }
+  },
+  {
+    "archivo": "5_marco__GRIS-CLARO_cambia-a_NEGRO.3mf",
+    "firma": [
+      "gris claro",
+      "negro"
+    ],
+    "piezas": [
+      "Marco tarjeta"
+    ],
+    "estimacion": {
+      "estandar_ender3": {
+        "tiempo": "46m 9s",
+        "gramos": 8.56,
+        "metros": 2.8695,
+        "z_cambio": 2.0,
+        "z_max": 2.4,
+        "segundos": 2769
+      },
+      "rapido_bambu-a1-p1s-k1": {
+        "tiempo": "18m 13s",
+        "gramos": 8.56,
+        "metros": 2.8695,
+        "z_cambio": 2.0,
+        "z_max": 2.4,
+        "segundos": 1093
+      }
+    }
+  },
+  {
+    "verificacion_qr": {
+      "ok": true,
+      "leido": "https://itacannelyankee1.netlify.app"
+    }
+  }
+]
