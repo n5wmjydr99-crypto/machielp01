@@ -26,7 +26,7 @@ cambiar. Como respaldo, las mismas 3 camas también están como archivos sueltos
 |---|---|---|
 | 1 · Tienda Yankee · Itaú · CANELL S.R.L. (cuenta 720109475) | [`salida/cuenta1_tienda_yankee_itau`](salida/cuenta1_tienda_yankee_itau/LEEME.md) → `cuenta1_tienda_yankee_itau__3_camas.3mf` | listo |
 | 2 · Tienda Yankee · Itaú · CANELL S.R.L. (cuenta 720109476) | [`salida/cuenta2_tienda_yankee_itau`](salida/cuenta2_tienda_yankee_itau/LEEME.md) → `cuenta2_tienda_yankee_itau__3_camas.3mf` | listo |
-| 3 | — | falta que me pases los datos |
+| 3 · Tienda Yankee · Banco Continental · CANELL SRL (cuenta 4948249009) | [`salida/cuenta3_tienda_yankee_continental`](salida/cuenta3_tienda_yankee_continental/LEEME.md) → `cuenta3_tienda_yankee_continental__3_camas.3mf` | listo |
 | 4 | — | falta que me pases los datos |
 
 ![Diseño 1 armado](salida/cuenta1_tienda_yankee_itau/vistas/armado_frente.png)
@@ -86,7 +86,7 @@ caiga.
 
 ### Pausa para el cambio de filamento
 
-**Creality Print** (solo la cama 3):
+**Creality Print** (en las camas que dicen **PAUSA** en el nombre):
 
 1. Abrí el 3MF del diseño eligiendo **"Abrir como proyecto"**. Vas a ver las 3 camas. Elegí la
    **SparkX i7**, PLA y capa de **0,2 mm**, seleccioná una cama y laminala (o "Laminar todo").
@@ -97,10 +97,11 @@ caiga.
 4. Volvé a laminar y mandá a imprimir. Cuando la impresora se detenga en esa capa: retirá el
    filamento, cargá el del 2º color, purgá hasta que salga limpio y reanudá.
 
-En las camas 1 y 2 no hay pausa: se imprimen de un solo color.
+Las camas sin "PAUSA" en el nombre se imprimen de un solo color.
 
-En la cama 3 la pausa sirve para las 3 piezas a la vez (panel, ficha QR y ficha NFC): todas
-cambian a negro en la misma capa.
+En la cama del panel la pausa sirve para las 3 piezas a la vez (panel, ficha QR y ficha NFC): todas
+cambian a negro en la misma capa. **Todas las pausas de todos los diseños van en la capa 10
+(2,00 mm)**, también la del logo del Continental.
 
 Si tu versión de Creality Print no separa las camas al abrir el archivo (por ejemplo, junta todo
 en una sola), usá los archivos de `camas_separadas/`, uno por impresión: tienen las mismas piezas en
@@ -119,7 +120,8 @@ G-code → Filament Change* en la capa 10.
 1. **NFC**: comprá un sticker NFC redondo **NTAG213 o NTAG215 de 25 o 30 mm**. Antes de pegarlo,
    grabalo con la app gratuita **NFC Tools**: *Escribir → Agregar registro → URL* con el mismo link
    del QR **de esa cuenta** (está en el LEEME de cada diseño: cuenta 1 →
-   `https://itacannelyankee1.netlify.app`, cuenta 2 → `https://itayankee2.netlify.app`).
+   `https://itacannelyankee1.netlify.app`, cuenta 2 → `https://itayankee2.netlify.app`,
+   cuenta 3 → `https://canellcontiyankee.netlify.app`).
    Ojo con no mezclar los stickers entre mostradores. Pegalo en el hueco redondo del fondo del
    alojamiento derecho de la base. La ficha NFC va encima y lo tapa.
 2. **Panel → base**: meté las 3 lengüetas de abajo del panel en las 3 ranuras traseras de la base.
@@ -140,6 +142,13 @@ si queda flojo, una gota de pegamento.
 ---
 
 ## 4. Diseños 2, 3 y 4
+
+* **Cuenta 2**: igual que la 1, con la cuenta 720109476 y su QR.
+* **Cuenta 3 (Banco Continental)**: el logo es una placa **azul** con el aro y las 3 rayas
+  **caladas** (al pegarla sobre el panel blanco, las rayas se ven blancas) y el triángulo en
+  **verde lima**: empezá en azul y en la **pausa de la capa 10** cambiá a verde lima. El triángulo
+  tiene 1 mm de relieve para que el azul de abajo no se transparente. El centro del logo queda
+  sostenido por **2 puentecitos azules** en el aro (arriba y abajo).
 
 Para cada cuenta pasame lo mismo que para la primera: la foto del bloc (si cambia algo del
 diseño), los datos de la tarjeta, el banco y el **QR** (imagen o link). Con eso se genera un

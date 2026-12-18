@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------
 //  No abras este archivo directo: lo incluye el config.scad que genera
 //  tools/build.py a partir de disenos/<cuenta>.json, que define:
-//    part, TIENDA_L1, TIENDA_L2, LOGO_TXT, CARD_TITLE, CARD_SUB,
+//    part, TIENDA_L1, TIENDA_L2, LOGO_TIPO, LOGO_TXT, CARD_TITLE, CARD_SUB,
 //    CAMPOS, HINTS, HINT_QR, HINT_NFC, QR, COL_*
 //
 //  Unidades: mm.  Ejes del conjunto armado:
@@ -64,6 +64,16 @@ LOGO_S   = 40;
 LOGO_R   = 8;
 LOGO_U   = W - PAD - LOGO_S;
 LOGO_V   = HP - PAD - LOGO_S;
+LOGO_RR  = (LOGO_TIPO == "continental") ? 2 : LOGO_R;   // radio de las esquinas
+DET_LOGO = 1.0;                // relieve del 2º color del logo (más grueso: que no se transparente)
+
+// Banco Continental (medido del logo, en fracciones del lado; centro del aro = centro de la placa)
+CONT_R      = 0.382;           // radio exterior del aro blanco
+CONT_RI     = 0.339;           // radio interior del aro
+CONT_RAYA   = 0.057;           // grosor de cada raya blanca
+CONT_PASO   = 0.114;           // distancia entre rayas (3 rayas: -1, 0, +1)
+CONT_TRI    = [[0, 0.339], [-0.257, -0.218], [0.257, -0.218]];   // triángulo verde lima
+CONT_PUENTE = 1.5;             // mm: puentes azules arriba y abajo del aro que sostienen el centro
 
 // tarjeta de datos: impresa directo en el panel (borde, título y campos en negro)
 CARD_U   = PAD;
@@ -204,11 +214,40 @@ module logo_letras2d() {
         resize([LOGO_S * 0.74, 0], auto = true)
             text(LOGO_TXT, size = 10, font = F_TITULO, halign = "center", valign = "center", $fn = 64);
 }
+
+// ---- Banco Continental: placa azul con el aro y las 3 rayas CALADAS (se ve
+//      el panel blanco) + triángulo verde lima en relieve (después de la pausa)
+module cont_tri2d() { translate([LOGO_S / 2, LOGO_S / 2]) polygon(LOGO_S * CONT_TRI); }
+module continental_huecos2d() {
+    R = CONT_R * LOGO_S;  RI = CONT_RI * LOGO_S;
+    difference() {
+        translate([LOGO_S / 2, LOGO_S / 2]) union() {
+            difference() { circle(r = R, $fn = 160); circle(r = RI, $fn = 160); }      // aro
+            intersection() {                                                         // rayas
+                circle(r = RI + 0.01, $fn = 160);
+                for (k = [-1 : 1])
+                    translate([-R, k * CONT_PASO * LOGO_S - CONT_RAYA * LOGO_S / 2])
+                        square([2 * R, CONT_RAYA * LOGO_S]);
+            }
+        }
+        cont_tri2d();                                            // debajo del triángulo: azul
+        for (y = [LOGO_S / 2 + RI - 0.5, LOGO_S / 2 - R - 0.5])  // puentes arriba y abajo
+            translate([LOGO_S / 2 - CONT_PUENTE / 2, y]) square([CONT_PUENTE, R - RI + 1]);
+    }
+}
+
+module tile_huecos2d() { if (LOGO_TIPO == "continental") continental_huecos2d(); else logo_huecos2d(); }
+
 module tile_body() {
     difference() {
-        linear_extrude(PLACA_T) difference() { rrect(LOGO_S, LOGO_S, LOGO_R); logo_huecos2d(); }
+        linear_extrude(PLACA_T) difference() { rrect(LOGO_S, LOGO_S, LOGO_RR); tile_huecos2d(); }
         for (h = TILE_HOLES) translate([h[0], h[1], -0.01]) cylinder(d = HOLE_D, h = HOLE_H + 0.01, $fn = 24);
     }
+}
+// 2º color del logo (solo si el logo lo tiene): arranca en la misma capa que todo (2,0 mm)
+module tile_det() {
+    if (LOGO_TIPO == "continental")
+        translate([0, 0, PLACA_T - 0.01]) linear_extrude(DET_LOGO + 0.01) cont_tri2d();
 }
 
 // =====================================================================
@@ -289,7 +328,7 @@ module sobre_panel(u, v) { multmatrix([[1, 0, 0, u], [0, 0, -1, PANEL_Y], [0, 1,
 module assembly() {
     color(COL_BASE) base();
     en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
-    sobre_panel(LOGO_U, LOGO_V)  color(COL_LOGO) tile_body();
+    sobre_panel(LOGO_U, LOGO_V)  { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
     for (x = G_X)
         multmatrix([[0, 0, 1, x], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
     translate([QR_X,  FICHA_Y, BASE_H - POCKET]) { color(COL_FICHA) qr_body();  color(COL_TEXTO) qr_det(); }
@@ -300,7 +339,7 @@ module assembly() {
 module despiece() {
     color(COL_BASE) base();
     translate([0, 0, 45]) en_panel() { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det(); }
-    translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V)  color(COL_LOGO) tile_body();
+    translate([0, -40, 45]) sobre_panel(LOGO_U, LOGO_V)  { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
     for (i = [0, 1])
         translate([i == 0 ? -30 : 30, -25, 22])
             multmatrix([[0, 0, 1, G_X[i]], [-1, 0, 0, PANEL_Y], [0, 1, 0, BASE_H], [0, 0, 0, 1]]) color(COL_SOPORTE) gusset();
@@ -317,6 +356,7 @@ else if (part == "panel_body") panel_body();
 else if (part == "panel_txt")  panel_txt();
 else if (part == "panel_pernos") panel_pernos();
 else if (part == "tile_body")  tile_body();
+else if (part == "tile_det")   tile_det();
 else if (part == "logo_letras2d") logo_letras2d();
 else if (part == "gusset")     gusset();
 else if (part == "qr_body")    qr_body();
@@ -324,7 +364,9 @@ else if (part == "qr_det")     qr_det();
 else if (part == "nfc_body")   nfc_body();
 else if (part == "nfc_det")    nfc_det();
 else if (part == "qr_vista")   { color("white") qr_body(); color("black") qr_det(); }
+else if (part == "logo_vista")  { color(COL_PANEL) translate([-4, -4, -1]) cube([LOGO_S + 8, LOGO_S + 8, 1]);
+                                  color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); }
 else if (part == "panel_vista") { color(COL_PANEL) panel_body(); color(COL_TEXTO) panel_det();
-                                  translate([LOGO_U, LOGO_V, PLACA_T]) color(COL_LOGO) tile_body(); }
+                                  translate([LOGO_U, LOGO_V, PLACA_T]) { color(COL_LOGO) tile_body(); color(COL_LOGO_DET) tile_det(); } }
 else if (part == "despiece")    despiece();
 else                            assembly();

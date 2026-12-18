@@ -50,6 +50,7 @@ COLORES = {
     "gris claro": "#C9CDD2", "gris": "#8E9399", "azul": "#1F4FA0",
     "rojo": "#D0202A", "amarillo": "#F7C600", "verde": "#1E8E3E",
     "celeste": "#4FB3E8", "dorado": "#C9A227", "plateado": "#B8BCC2",
+    "verde lima": "#C8D62E", "azul marino": "#26408B",
 }
 
 # pieza -> volúmenes (nombre, partes de mostrador.scad, clave de color)
@@ -59,7 +60,8 @@ PIEZAS = [
                ("Textos del panel", ["panel_txt", "panel_pernos"], "texto")]),
     ("Soporte lateral 1", [("Soporte", ["gusset"], "soporte")]),
     ("Soporte lateral 2", [("Soporte", ["gusset"], "soporte")]),
-    ("Logo banco", [("Logo calado", ["tile_body"], "logo")]),
+    ("Logo banco", [("Logo calado", ["tile_body"], "logo"),
+                    ("Detalle logo", ["tile_det"], "logo_detalle")]),   # solo si hay color "logo_detalle"
     ("Ficha QR", [("Ficha QR", ["qr_body"], "ficha"),
                   ("Codigo QR", ["qr_det"], "texto")]),
     ("Ficha NFC", [("Ficha NFC", ["nfc_body"], "ficha"),
@@ -72,6 +74,11 @@ SLUG = {"Base": "base", "Panel": "panel", "Soporte lateral 1": "soportes", "Sopo
         "Logo banco": "logo-banco", "Ficha QR": "ficha-qr",
         "Ficha NFC": "ficha-nfc"}
 ORDEN = [n for n, _ in PIEZAS]
+
+
+def piezas_def(cfg):
+    """PIEZAS sin los volúmenes cuyo color no está en el diseño (p. ej. un logo de un solo color)."""
+    return [(n, [v for v in vols if v[2] in cfg["colores"]]) for n, vols in PIEZAS]
 
 
 # ----------------------------------------------------------------- utilidades
@@ -119,7 +126,8 @@ def escribir_config(cfg, destino):
         'part = "assembly";',
         f"TIENDA_L1 = {scad_str(cfg['tienda_linea1'])};",
         f"TIENDA_L2 = {scad_str(cfg['tienda_linea2'])};",
-        f"LOGO_TXT = {scad_str(cfg['logo_banco_texto'])};",
+        f"LOGO_TIPO = {scad_str(cfg.get('logo_tipo', 'texto'))};",
+        f"LOGO_TXT = {scad_str(cfg.get('logo_banco_texto', ''))};",
         f"CARD_TITLE = {scad_str(cfg['tarjeta_titulo'])};",
         f"CARD_SUB = {scad_str(cfg['tarjeta_subtitulo'])};",
         "CAMPOS = [" + ", ".join(f"[{scad_str(a)}, {scad_str(b)}]" for a, b in cfg["campos"]) + "];",
@@ -131,6 +139,7 @@ def escribir_config(cfg, destino):
                        ("COL_LOGO", "logo"),
                        ("COL_SOPORTE", "soporte"), ("COL_FICHA", "ficha")]:
         L.append(f'{var} = "{hexcol(cfg, clave)}";')
+    L.append(f'COL_LOGO_DET = "{hexcol(cfg, "logo_detalle" if "logo_detalle" in cfg["colores"] else "logo")}";')
     L.append(f"// QR: {cfg['qr_contenido']}  (versión {qr.version}, corrección {qr.error})")
     L.append("QR = [\n" + ",\n".join("  [" + ",".join(map(str, r)) + "]" for r in filas) + "\n];")
     L.append("module logo_huecos2d() {}   // lo completa calar_logo()")
@@ -245,8 +254,8 @@ def calar_logo(config_scad, tmp):
     return len(polys)
 
 
-def exportar_partes(config_scad, tmp):
-    partes = sorted({p for _, vols in PIEZAS for _, ps, _ in vols for p in ps})
+def exportar_partes(config_scad, tmp, cfg):
+    partes = sorted({p for _, vols in piezas_def(cfg) for _, ps, _ in vols for p in ps})
 
     def una(p):
         out = tmp / f"{p}.stl"
@@ -259,7 +268,7 @@ def exportar_partes(config_scad, tmp):
 
 def piezas_con_mallas(cfg, mallas):
     piezas = []
-    for nombre, vols in PIEZAS:
+    for nombre, vols in piezas_def(cfg):
         vv = []
         for vnombre, partes, clave in vols:
             tris = np.concatenate([mallas[p] for p in partes])
@@ -680,10 +689,13 @@ def main():
     vistas = not a.sin_vistas and shutil.which("xvfb-run")
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        n = calar_logo(config_scad, tmp)
-        print(f"Logo calado: {n} letras/partes atraviesan la placa")
+        if cfg.get("logo_tipo", "texto") == "texto":
+            n = calar_logo(config_scad, tmp)
+            print(f"Logo calado: {n} letras/partes atraviesan la placa")
+        else:
+            print(f"Logo: {cfg['logo_tipo']} (dibujado en mostrador.scad)")
         print("Exportando piezas con OpenSCAD...")
-        mallas = exportar_partes(config_scad, tmp)
+        mallas = exportar_partes(config_scad, tmp, cfg)
         piezas = piezas_con_mallas(cfg, mallas)
         trabajos = agrupar(piezas)
 

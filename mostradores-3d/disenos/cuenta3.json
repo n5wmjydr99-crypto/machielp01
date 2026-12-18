@@ -1,0 +1,37 @@
+{
+  "carpeta": "cuenta3_tienda_yankee_continental",
+  "impresora": "Creality SparkX i7",
+  "cama_mm": 260,
+  "tienda_linea1": "TiENDA",
+  "tienda_linea2": "YANKEE",
+  "logo_tipo": "continental",
+  "tarjeta_titulo": "CANELL SRL",
+  "tarjeta_subtitulo": "Banco Continental",
+  "campos": [
+    [
+      "Número de cuenta",
+      "4948249009"
+    ],
+    [
+      "Titular",
+      "CANELL SRL"
+    ],
+    [
+      "Banco",
+      "Banco Continental"
+    ]
+  ],
+  "qr_contenido": "https://canellcontiyankee.netlify.app",
+  "indicaciones": true,
+  "indicacion_qr": "ESCANEÁ EL QR",
+  "indicacion_nfc": "ACERCÁ TU CELULAR",
+  "colores": {
+    "base": "blanco",
+    "panel": "blanco",
+    "texto": "negro",
+    "logo": "azul",
+    "logo_detalle": "verde lima",
+    "soporte": "blanco",
+    "ficha": "blanco"
+  }
+}

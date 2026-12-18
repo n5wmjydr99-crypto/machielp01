@@ -2,6 +2,7 @@
 part = "assembly";
 TIENDA_L1 = "TiENDA";
 TIENDA_L2 = "YANKEE";
+LOGO_TIPO = "texto";
 LOGO_TXT = "itaú";
 CARD_TITLE = "CANELL S.R.L.";
 CARD_SUB = "Datos para transferencia bancaria";
@@ -15,6 +16,7 @@ COL_TEXTO = "#1B1B1B";
 COL_LOGO = "#EC7000";
 COL_SOPORTE = "#F4F4F2";
 COL_FICHA = "#F4F4F2";
+COL_LOGO_DET = "#EC7000";
 // QR: https://itacannelyankee1.netlify.app  (versión 3, corrección M)
 QR = [
   [1,1,1,1,1,1,1,0,0,1,0,0,1,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,1],
